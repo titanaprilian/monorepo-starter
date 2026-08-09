@@ -74,10 +74,13 @@ export async function request(
   const cookies = parseSetCookieHeaders(response.headers);
 
   let body: unknown;
-  try {
-    body = await response.json();
-  } catch {
-    body = await response.text();
+  const text = await response.text();
+  if (text) {
+    try {
+      body = JSON.parse(text);
+    } catch {
+      body = text;
+    }
   }
 
   return {

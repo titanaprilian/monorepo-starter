@@ -24,6 +24,10 @@
       "env": ["DATABASE_URL", "JWT_SECRET"]
     },
     "lint": {},
+    "db:generate": {},
+    "db:push": { "cache": false, "env": ["DATABASE_URL"] },
+    "db:migrate": { "cache": false, "env": ["DATABASE_URL"] },
+    "db:seed": { "cache": false, "env": ["DATABASE_URL"] },
     "clean": {
       "cache": false
     },

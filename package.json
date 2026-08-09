@@ -16,6 +16,7 @@
     "dev:backend": "turbo run dev --filter=@repo/backend",
     "dev:web": "turbo run dev --filter=@repo/web",
     "test": "turbo run test",
+    "test:integration": "turbo run test:integration",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",

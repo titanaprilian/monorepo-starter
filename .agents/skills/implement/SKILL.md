@@ -28,6 +28,8 @@ Use /tdd where possible, at pre-agreed seams.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
+If the ticket touches backend HTTP endpoints (e.g., routes, middleware, CORS, auth guards), also write and run integration tests under `test/integration/` — not just unit tests. Run `bun run test:integration` from the monorepo root to verify before handing back.
+
 ## 2. Hand back
 
 Don't commit any changes that you made. The orchestrator agent is the one who does it. Don't close or edit the GitHub issue yourself — report back what was done and let the orchestrator handle ticket state.

@@ -20,6 +20,7 @@ You need three things before you can judge anything:
 
 - Check the diff against the project's own conventions: linting/formatting config, existing patterns in neighboring code, ADRs in the area touched, and the domain glossary vocabulary (naming should match what the spec and codebase already use).
 - Run the project's actual tooling rather than eyeballing style: typecheck, linter, single test files touched by the change, then the full test suite once.
+- If the ticket touches backend HTTP endpoints, also run `bun run test:integration` from the monorepo root as part of the review gate.
 - Flag anything that's technically working but inconsistent with how the rest of the codebase does it — new patterns should be a deliberate decision, not an accident of which agent happened to write the code.
 
 ## 2. Review against the spec/ticket

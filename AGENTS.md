@@ -35,7 +35,7 @@ Tests use a conventional folder-based structure with Vitest as the test runner v
 - `test/integration/<feature>/<name>.test.ts` — Integration tests (backend only, HTTP layer against real database)
 - `test/utils/` — Per-app shared test helpers
 - `test/global-setup.ts` — One-time setup per target (e.g., ensure test DB exists, run migrations)
-- `test/setup.ts` — Per-file setup (e.g., truncate database tables)
+- `test/setup.ts` — Per-test setup (e.g., truncate database tables before each test)
 
 **Naming:**
 

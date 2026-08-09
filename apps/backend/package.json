@@ -3,8 +3,8 @@
   "version": "1.0.50",
   "type": "module",
   "scripts": {
-    "test": "vitest run",
-    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test": "node --env-file=.env.test ./node_modules/.bin/vitest run",
+    "test:integration": "node --env-file=.env.test ./node_modules/.bin/vitest run --config vitest.integration.config.ts",
     "dev": "bun run --watch src/index.ts",
     "build": "tsc -p tsconfig.client.json && bun build src/index.ts --target=bun --outfile=dist/index.js",
     "start": "bun dist/index.js",

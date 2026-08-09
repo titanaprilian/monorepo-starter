@@ -1,6 +1,7 @@
 import { Elysia } from "elysia";
 import type { AuthenticationService } from "@repo/contracts";
 import type { DbClient } from "@repo/db";
+import { cors } from "@elysiajs/cors";
 import { rateLimit } from "@elysiajs/rate-limit";
 import { errorResponse } from "./lib/response";
 import { authRoutes } from "./modules/authentication/http";
@@ -12,10 +13,33 @@ export interface CreateAppDeps {
   auth: AuthenticationService;
 }
 
+function getAllowedOrigin(): string | undefined {
+  if (process.env.NODE_ENV === "development") {
+    return "http://localhost:5173";
+  }
+  return process.env.CORS_ORIGIN;
+}
+
 export const createApp = (deps: CreateAppDeps) => {
   const { db, auth } = deps;
+  const allowedOrigin = getAllowedOrigin();
 
   return new Elysia({ name: "app" })
+    .use(
+      cors({
+        origin: (request) => {
+          const origin = request.headers.get("origin");
+          if (!origin || !allowedOrigin) {
+            return false;
+          }
+          return origin === allowedOrigin;
+        },
+        methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+        allowedHeaders: ["Content-Type", "Authorization"],
+        credentials: true,
+        maxAge: 86400,
+      })
+    )
     .onError(({ code, set }) => {
       if (code === "NOT_FOUND") {
         return;

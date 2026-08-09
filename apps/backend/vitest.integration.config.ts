@@ -13,6 +13,7 @@ export default mergeConfig(
     test: {
       dir: "./test/integration",
       passWithNoTests: true,
+      fileParallelism: false,
       globalSetup: ["./test/global-setup.ts"],
       setupFiles: ["./test/setup.ts"],
     },

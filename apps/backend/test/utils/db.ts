@@ -1,6 +1,5 @@
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
-import { refreshTokens, system, users } from "@repo/db";
 
 const databaseUrl = process.env.DATABASE_URL;
 
@@ -21,7 +20,5 @@ export const db = drizzle(sql);
  * test via the global `beforeEach` registered in `test/setup.ts`.
  */
 export async function truncateAll(): Promise<void> {
-  await db.delete(refreshTokens);
-  await db.delete(users);
-  await db.delete(system);
+  await sql.unsafe("TRUNCATE TABLE refresh_tokens, users, system CASCADE");
 }

@@ -7,5 +7,5 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export const api = edenTreaty<App>(API_URL, {
   fetcher: ((input: RequestInfo | URL, init?: RequestInit) =>
-    fetch(input, init)) as typeof fetch,
+    fetch(input, { ...init, credentials: 'include' })) as typeof fetch,
 });

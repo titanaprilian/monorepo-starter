@@ -21,6 +21,7 @@ describe("POST /auth/logout-all", () => {
       method: "POST",
       path: "/auth/logout-all",
       headers: authHeaders(user.accessToken),
+      cookies: { refreshToken: user.refreshToken },
     });
 
     expect(response.status).toBe(200);
@@ -29,6 +30,15 @@ describe("POST /auth/logout-all", () => {
     expect(body.data.success).toBe(true);
 
     expect(response.cookies.refreshToken ?? "").toBe("");
+
+    const setCookieHeaders = response.headers.getSetCookie();
+    const refreshTokenCookieHeader = setCookieHeaders.find((h) =>
+      h.toLowerCase().includes("refreshtoken")
+    );
+    expect(refreshTokenCookieHeader).toBeDefined();
+    expect(refreshTokenCookieHeader?.toLowerCase()).toContain("path=/");
+    expect(refreshTokenCookieHeader?.toLowerCase()).toContain("httponly");
+    expect(refreshTokenCookieHeader?.toLowerCase()).toMatch(/expires=|max-age=0/);
 
     // Indirect proof: every previously-issued refresh token now fails.
     for (const token of [user.refreshToken, secondSession.refreshToken]) {
@@ -43,6 +53,37 @@ describe("POST /auth/logout-all", () => {
       const refreshBody = refreshResponse.body as { error: { code: string } };
       expect(refreshBody.error.code).toBe("UNAUTHORIZED");
     }
+  });
+
+  it("revokes all sessions for target user while leaving other users unaffected", async () => {
+    const user1 = await registerUser(app);
+    const user2 = await registerUser(app);
+
+    const logoutAllResponse = await request(app, {
+      method: "POST",
+      path: "/auth/logout-all",
+      headers: authHeaders(user1.accessToken),
+    });
+
+    expect(logoutAllResponse.status).toBe(200);
+
+    const refreshUser1 = await request(app, {
+      method: "POST",
+      path: "/auth/refresh",
+      body: { refreshToken: user1.refreshToken },
+    });
+    expect(refreshUser1.status).toBe(401);
+
+    const refreshUser2 = await request(app, {
+      method: "POST",
+      path: "/auth/refresh",
+      body: { refreshToken: user2.refreshToken },
+    });
+    expect(refreshUser2.status).toBe(200);
+    const refreshUser2Body = refreshUser2.body as {
+      data: { tokens: { accessToken: string } };
+    };
+    expect(refreshUser2Body.data.tokens.accessToken).toBeDefined();
   });
 
   it("returns 401 with UNAUTHORIZED when no bearer token is provided", async () => {

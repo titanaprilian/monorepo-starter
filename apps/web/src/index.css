@@ -5,6 +5,7 @@
 :root {
   color-scheme: dark light;
   --bg: #f4f4f5;
+  --panel: #fafafa;
   --card: #ffffff;
   --border: #d4d4d8;
   --muted: #71717a;
@@ -19,6 +20,7 @@
 .dark {
   color-scheme: dark;
   --bg: #101012;
+  --panel: #0a0a0b;
   --card: #18181b;
   --border: #3f3f46;
   --muted: #a1a1aa;
@@ -53,8 +55,8 @@ body {
 .bg-card {
   background: var(--card);
 }
-.bg-sidebar {
-  background: var(--sidebar);
+.bg-panel {
+  background: var(--panel);
 }
 .border-c {
   border-color: var(--border);
@@ -81,4 +83,10 @@ body {
   background: var(--active);
   color: var(--primary);
   border-left: 2px solid var(--primary);
+}
+.grid-pattern {
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 32px 32px;
 }

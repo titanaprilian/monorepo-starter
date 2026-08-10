@@ -2,6 +2,10 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from '@tanstack/react-router';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useAuthStore } from '../store';
 import { loginSchema, type LoginSchema } from '../schema';
 
@@ -25,6 +29,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     defaultValues: {
       email: '',
       password: '',
+      rememberThisDevice: false,
     },
   });
 
@@ -44,76 +49,101 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   const isPending = isSubmitting || isLoadingState;
 
   return (
-    <div className="w-full max-w-md rounded border border-c bg-card p-6 shadow-none">
-      <div className="mb-6 space-y-1">
-        <h1 className="text-xl font-semibold text-fg">Sign in to console</h1>
-        <p className="text-sm text-muted">
-          Enter your credentials to access your account
+    <div className="w-full max-w-sm">
+      <div className="mb-6">
+        <div className="text-xs mono text-primary mb-2">$ auth login</div>
+        <h1 className="text-xl font-semibold">Access your workspace</h1>
+        <p className="text-sm text-muted mt-1">
+          Sign in with your organization credentials.
         </p>
       </div>
 
-      {displayError && (
-        <div
-          role="alert"
-          className="mb-4 rounded border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-400"
-        >
-          {displayError}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-        <div>
-          <label
-            htmlFor="email"
-            className="block text-sm font-medium text-fg mb-1.5"
+      <div className="bg-card border border-c rounded-md p-6">
+        {displayError && (
+          <div
+            role="alert"
+            className="mb-4 rounded border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-400"
           >
-            Email address
-          </label>
-          <input
-            id="email"
-            type="email"
-            placeholder="name@example.com"
-            disabled={isPending}
-            className="w-full rounded border border-c bg-transparent px-3 py-2 text-sm text-fg placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
-            {...register('email')}
-          />
-          {errors.email && (
-            <p className="mt-1 text-xs text-red-500 dark:text-red-400">
-              {errors.email.message}
-            </p>
-          )}
-        </div>
+            {displayError}
+          </div>
+        )}
 
-        <div>
-          <label
-            htmlFor="password"
-            className="block text-sm font-medium text-fg mb-1.5"
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          <div>
+            <Label
+              htmlFor="email"
+              className="block text-xs mono text-muted mb-1.5 uppercase tracking-wide"
+            >
+              Email
+            </Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="you@company.com"
+              disabled={isPending}
+              className="mono"
+              {...register('email')}
+            />
+            {errors.email && (
+              <p className="mt-1 text-xs text-red-500 dark:text-red-400">
+                {errors.email.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <Label
+                htmlFor="password"
+                className="block text-xs mono text-muted uppercase tracking-wide"
+              >
+                Password
+              </Label>
+              <a href="#" className="text-xs text-primary hover:underline">
+                forgot?
+              </a>
+            </div>
+            <Input
+              id="password"
+              type="password"
+              placeholder="••••••••"
+              disabled={isPending}
+              className="mono"
+              {...register('password')}
+            />
+            {errors.password && (
+              <p className="mt-1 text-xs text-red-500 dark:text-red-400">
+                {errors.password.message}
+              </p>
+            )}
+          </div>
+
+          <Label className="flex items-center gap-2 text-sm text-muted font-normal cursor-pointer">
+            <Checkbox
+              id="rememberThisDevice"
+              disabled={isPending}
+              {...register('rememberThisDevice')}
+            />
+            Remember this device
+          </Label>
+
+          <Button
+            type="submit"
+            disabled={isPending}
+            className="w-full mono"
           >
-            Password
-          </label>
-          <input
-            id="password"
-            type="password"
-            placeholder="••••••••"
-            disabled={isPending}
-            className="w-full rounded border border-c bg-transparent px-3 py-2 text-sm text-fg placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
-            {...register('password')}
-          />
-          {errors.password && (
-            <p className="mt-1 text-xs text-red-500 dark:text-red-400">
-              {errors.password.message}
-            </p>
-          )}
-        </div>
+            {isPending ? 'signing_in...' : 'sign_in →'}
+          </Button>
+        </form>
+      </div>
 
-        <button
-          type="submit"
-          disabled={isPending}
-          className="w-full rounded bg-primary px-4 py-2 text-sm font-medium text-primary-fg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 transition-colors"
-        >
-          {isPending ? 'Signing in...' : 'Sign in'}
-        </button>
-      </form>
+      <p className="text-center text-sm text-muted mt-6">
+        No account?{' '}
+        <a href="#" className="text-primary hover:underline">
+          Request access
+        </a>
+      </p>
     </div>
   );
 }
+

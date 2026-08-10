@@ -12,6 +12,7 @@
     "packages/*"
   ],
   "scripts": {
+    "start": "turbo run start",
     "dev": "turbo run dev",
     "dev:backend": "turbo run dev --filter=@repo/backend",
     "dev:web": "turbo run dev --filter=@repo/web",

@@ -153,7 +153,15 @@ export const authRoutes = (options: AuthRoutesOptions) => {
           );
         }
         await auth.logout(token);
-        refreshToken.remove();
+        refreshToken.set({
+          value: "",
+          httpOnly: true,
+          secure: true,
+          sameSite: "lax",
+          path: "/",
+          maxAge: 0,
+          expires: new Date(0),
+        });
         return successResponse({ success: true });
       },
       {
@@ -175,7 +183,15 @@ export const authRoutes = (options: AuthRoutesOptions) => {
         try {
           const payload = verifyJwt(token);
           await auth.logoutAll(payload.sub);
-          refreshToken.remove();
+          refreshToken.set({
+            value: "",
+            httpOnly: true,
+            secure: true,
+            sameSite: "lax",
+            path: "/",
+            maxAge: 0,
+            expires: new Date(0),
+          });
           return successResponse({ success: true });
         } catch {
           return errorResponse(set, 401, new UnauthorizedError("unauthorized"));

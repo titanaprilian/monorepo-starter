@@ -1,7 +1,27 @@
-import { useAuth, LogoutButton } from '@/modules/auth';
+import { useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
+import { useAuth, LogoutButton, useAuthStore } from '@/modules/auth';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 export function ProfileView() {
   const { user } = useAuth();
+  const [isOpen, setIsOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const handleLogoutAll = async () => {
+    await useAuthStore.getState().logoutAll();
+    setIsOpen(false);
+    navigate({ to: '/login' });
+  };
 
   const formattedDate = user?.createdAt
     ? new Date(user.createdAt).toLocaleDateString('en-US', {
@@ -57,11 +77,37 @@ export function ProfileView() {
           </div>
         </div>
 
-        <div className="px-4 py-3 border-t border-c bg-sidebar flex items-center justify-between">
+        <div className="px-4 py-3 border-t border-c bg-sidebar flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span className="text-xs text-muted">
-            End your current session on this device
+            End your current session on this device or invalidate all active sessions
           </span>
-          <LogoutButton />
+          <div className="flex items-center gap-2">
+            <LogoutButton />
+
+            <Dialog open={isOpen} onOpenChange={setIsOpen}>
+              <DialogTrigger asChild>
+                <Button variant="destructive" size="sm">
+                  Logout All Devices
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Logout All Devices</DialogTitle>
+                  <DialogDescription>
+                    Are you sure you want to log out of all devices? This will invalidate all your current active sessions across all devices.
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setIsOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button variant="destructive" onClick={handleLogoutAll}>
+                    Continue
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
       </div>
     </div>

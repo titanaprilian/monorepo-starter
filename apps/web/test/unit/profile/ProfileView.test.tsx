@@ -54,10 +54,45 @@ describe('ProfileView component', () => {
 
     const { user } = renderWithProviders(<ProfileView />);
 
-    const logoutButton = screen.getByRole('button', { name: /logout/i });
+    const logoutButton = screen.getByRole('button', { name: /^logout$/i });
     expect(logoutButton).toBeInTheDocument();
 
     await user.click(logoutButton);
     expect(logoutSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders "Logout All Devices" button', () => {
+    renderWithProviders(<ProfileView />);
+
+    const logoutAllButton = screen.getByRole('button', {
+      name: /logout all devices/i,
+    });
+    expect(logoutAllButton).toBeInTheDocument();
+  });
+
+  it('opens confirmation dialog on clicking "Logout All Devices" and calls logoutAll when confirmed', async () => {
+    const logoutAllSpy = vi.fn().mockResolvedValue(undefined);
+    useAuthStore.setState({
+      logoutAll: logoutAllSpy,
+    });
+
+    const { user } = renderWithProviders(<ProfileView />);
+
+    const logoutAllButton = screen.getByRole('button', {
+      name: /logout all devices/i,
+    });
+    await user.click(logoutAllButton);
+
+    expect(
+      screen.getByRole('heading', { name: /logout all devices/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/are you sure you want to log out of all devices/i)
+    ).toBeInTheDocument();
+
+    const continueButton = screen.getByRole('button', { name: /continue/i });
+    await user.click(continueButton);
+
+    expect(logoutAllSpy).toHaveBeenCalledTimes(1);
   });
 });

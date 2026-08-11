@@ -34,7 +34,7 @@ describe('themeStore', () => {
 
   it('persists theme state to localStorage', () => {
     useThemeStore.getState().setTheme('dark');
-    const stored = localStorage.getItem('theme-storage');
+    const stored = localStorage.getItem('ui-storage');
     expect(stored).not.toBeNull();
     expect(JSON.parse(stored!).state.theme).toBe('dark');
   });

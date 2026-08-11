@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>monoRepo — Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f4f4f5;
+        --card: #ffffff;
+        --border: #d4d4d8;
+        --muted: #71717a;
+        --fg: #18181b;
+        --sidebar: #ffffff;
+        --primary: #4f46e5;
+        --primary-fg: #ffffff;
+        --hover: #f4f4f5;
+        --active: #eef2ff;
+      }
+      .dark {
+        --bg: #101012;
+        --card: #18181b;
+        --border: #3f3f46;
+        --muted: #a1a1aa;
+        --fg: #fafafa;
+        --sidebar: #0a0a0b;
+        --primary: #818cf8;
+        --primary-fg: #0a0a0b;
+        --hover: #232327;
+        --active: #232327;
+      }
+      body {
+        font-family: 'Inter', sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        font-size: 14px;
+      }
+      .mono {
+        font-family: 'JetBrains Mono', monospace;
+      }
+      .bg-card {
+        background: var(--card);
+      }
+      .bg-sidebar {
+        background: var(--sidebar);
+      }
+      .border-c {
+        border-color: var(--border);
+      }
+      .text-muted {
+        color: var(--muted);
+      }
+      .bg-primary {
+        background: var(--primary);
+      }
+      .text-primary {
+        color: var(--primary);
+      }
+      .text-primary-fg {
+        color: var(--primary-fg);
+      }
+      .hover-bg:hover {
+        background: var(--hover);
+      }
+      .active-bg {
+        background: var(--active);
+        color: var(--primary);
+        border-left: 2px solid var(--primary);
+      }
+      #sidebar {
+        transition: width 0.2s ease;
+      }
+      #slideover {
+        transition: transform 0.25s ease;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="flex h-screen overflow-hidden">
+      <aside
+        id="sidebar"
+        class="hidden md:flex flex-col w-60 bg-sidebar border-r border-c shrink-0"
+      >
+        <div class="h-14 flex items-center gap-2 px-4 border-b border-c">
+          <div
+            class="w-6 h-6 rounded border border-c bg-primary flex items-center justify-center shrink-0"
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M4 4h16v6H4zM4 14h10v6H4z"
+                fill="currentColor"
+                class="text-primary-fg"
+              />
+            </svg>
+          </div>
+          <span class="font-semibold text-sm mono nav-label">monoRepo</span>
+          <button onclick="collapseSidebar()" class="ml-auto text-muted">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="px-4 py-2 text-xs mono text-muted border-b border-c nav-label"
+        >
+          workspace / <span class="text-current">default</span>
+        </div>
+        <nav class="flex-1 px-2 py-3 space-y-0.5">
+          <a
+            href="#"
+            class="flex items-center gap-2.5 pl-3 pr-2 py-1.5 active-bg font-medium text-sm"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
+            </svg>
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a
+            href="#"
+            class="flex items-center gap-2.5 pl-3 pr-2 py-1.5 hover-bg text-sm"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M18 20V10M12 20V4M6 20v-6" />
+            </svg>
+            <span class="nav-label">Analytics</span>
+          </a>
+          <a
+            href="#"
+            class="flex items-center gap-2.5 pl-3 pr-2 py-1.5 hover-bg text-sm"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+            </svg>
+            <span class="nav-label">Customers</span>
+          </a>
+          <a
+            href="#"
+            class="flex items-center gap-2.5 pl-3 pr-2 py-1.5 hover-bg text-sm"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M20.59 13.41L11 3.83V3H3v8h.83l9.58 9.59a2 2 0 002.83 0l4.35-4.35a2 2 0 000-2.83z"
+              />
+              <circle cx="6.5" cy="6.5" r="1" />
+            </svg>
+            <span class="nav-label">Orders</span>
+          </a>
+          <a
+            href="#"
+            class="flex items-center gap-2.5 pl-3 pr-2 py-1.5 hover-bg text-sm"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 005 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09A1.65 1.65 0 0015 4.6a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"
+              />
+            </svg>
+            <span class="nav-label">Settings</span>
+          </a>
+        </nav>
+        <div class="p-3 border-t border-c">
+          <div class="flex items-center gap-3 px-2 py-2">
+            <img
+              src="https://i.pravatar.cc/32?img=12"
+              class="w-8 h-8 rounded-full shrink-0"
+            />
+            <div class="nav-label leading-tight">
+              <div class="text-sm font-medium">User Name</div>
+              <div class="text-xs text-muted">user@email.com</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div
+        id="overlay"
+        onclick="closeMobile()"
+        class="hidden fixed inset-0 bg-black/40 z-30"
+      ></div>
+      <aside
+        id="slideover"
+        class="fixed z-40 top-0 left-0 h-full w-64 bg-sidebar border-r border-c -translate-x-full md:hidden flex flex-col"
+      >
+        <div class="h-14 flex items-center gap-2 px-4 border-b border-c">
+          <span class="font-semibold text-sm mono">monoRepo</span>
+          <button onclick="closeMobile()" class="ml-auto text-muted">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <nav class="flex-1 px-2 py-3 space-y-0.5 text-sm">
+          <a href="#" class="block pl-3 pr-2 py-1.5 active-bg font-medium"
+            >Dashboard</a
+          >
+          <a href="#" class="block pl-3 pr-2 py-1.5 hover-bg">Analytics</a>
+          <a href="#" class="block pl-3 pr-2 py-1.5 hover-bg">Customers</a>
+          <a href="#" class="block pl-3 pr-2 py-1.5 hover-bg">Orders</a>
+          <a href="#" class="block pl-3 pr-2 py-1.5 hover-bg">Settings</a>
+        </nav>
+      </aside>
+
+      <div class="flex-1 flex flex-col min-w-0">
+        <header
+          class="h-14 border-b border-c bg-card flex items-center gap-3 px-4 sticky top-0 z-20"
+        >
+          <button onclick="openMobile()" class="md:hidden text-muted">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M3 12h18M3 6h18M3 18h18" />
+            </svg>
+          </button>
+          <div class="text-xs mono text-muted hidden sm:block">
+            workspace / <span class="text-current">dashboard</span>
+          </div>
+          <div class="relative ml-2 hidden sm:block max-w-xs w-full">
+            <input
+              placeholder="Search…"
+              class="w-full pl-3 pr-3 py-1.5 rounded border border-c bg-transparent text-xs mono"
+            />
+          </div>
+          <div class="ml-auto flex items-center gap-3">
+            <button class="relative text-muted hover:text-current">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 01-3.46 0" />
+              </svg>
+              <span
+                class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-primary"
+              ></span>
+            </button>
+            <button
+              onclick="document.documentElement.classList.toggle('dark')"
+              class="text-xs px-2 py-1 rounded border border-c text-muted mono"
+            >
+              theme
+            </button>
+            <img
+              src="https://i.pravatar.cc/28?img=32"
+              class="w-7 h-7 rounded border border-c"
+            />
+          </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-4 md:p-5">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h1 class="text-lg font-semibold">Dashboard</h1>
+              <p class="text-xs text-muted">
+                Overview of your data for this period.
+              </p>
+            </div>
+            <button
+              class="px-3 py-1.5 rounded bg-primary text-primary-fg text-xs font-medium"
+            >
+              + Add new
+            </button>
+          </div>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+            <div class="bg-card border border-c rounded p-4">
+              <div class="text-xs text-muted mb-1">Metric one</div>
+              <div class="text-xl font-semibold mono">1,204</div>
+              <div class="text-[11px] text-green-500 mt-1">
+                +12% from last period
+              </div>
+            </div>
+            <div class="bg-card border border-c rounded p-4">
+              <div class="text-xs text-muted mb-1">Metric two</div>
+              <div class="text-xl font-semibold mono">386</div>
+              <div class="text-[11px] text-green-500 mt-1">
+                +4% from last period
+              </div>
+            </div>
+            <div class="bg-card border border-c rounded p-4">
+              <div class="text-xs text-muted mb-1">Metric three</div>
+              <div class="text-xl font-semibold mono">72%</div>
+              <div class="text-[11px] text-red-500 mt-1">
+                -2% from last period
+              </div>
+            </div>
+            <div class="bg-card border border-c rounded p-4">
+              <div class="text-xs text-muted mb-1">Metric four</div>
+              <div class="text-xl font-semibold mono">$18.2k</div>
+              <div class="text-[11px] text-green-500 mt-1">
+                +9% from last period
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Data table -->
+            <div class="lg:col-span-2 bg-card border border-c rounded">
+              <div
+                class="px-4 py-3 border-b border-c flex items-center justify-between"
+              >
+                <h2 class="font-medium text-sm">Recent items</h2>
+                <span class="text-xs text-muted">24 total</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="text-left text-muted border-b border-c text-xs">
+                      <th class="px-4 py-2 font-medium">Name ↕</th>
+                      <th class="px-4 py-2 font-medium">Status</th>
+                      <th class="px-4 py-2 font-medium">Assignee</th>
+                      <th class="px-4 py-2 font-medium">Date ↕</th>
+                      <th class="px-4 py-2 font-medium w-8"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="border-b border-c hover-bg">
+                      <td class="px-4 py-2.5 font-medium">Item one</td>
+                      <td class="px-4 py-2.5">
+                        <span
+                          class="px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                          >Active</span
+                        >
+                      </td>
+                      <td class="px-4 py-2.5 text-muted">Jane Cooper</td>
+                      <td class="px-4 py-2.5 text-muted">2h ago</td>
+                      <td class="px-4 py-2.5 relative">
+                        <button onclick="toggleMenu(this)" class="text-muted">
+                          ⋯
+                        </button>
+                        <div
+                          class="hidden absolute right-4 mt-1 bg-card border border-c rounded shadow-lg w-28 z-10 py-1 menu"
+                        >
+                          <a href="#" class="block px-3 py-1.5 hover-bg text-sm"
+                            >Edit</a
+                          >
+                          <a href="#" class="block px-3 py-1.5 hover-bg text-sm"
+                            >Duplicate</a
+                          >
+                          <a
+                            href="#"
+                            class="block px-3 py-1.5 hover-bg text-sm text-red-500"
+                            >Delete</a
+                          >
+                        </div>
+                      </td>
+                    </tr>
+                    <tr class="border-b border-c hover-bg">
+                      <td class="px-4 py-2.5 font-medium">Item two</td>
+                      <td class="px-4 py-2.5">
+                        <span
+                          class="px-2 py-0.5 rounded-full text-xs bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
+                          >Pending</span
+                        >
+                      </td>
+                      <td class="px-4 py-2.5 text-muted">Wade Warren</td>
+                      <td class="px-4 py-2.5 text-muted">5h ago</td>
+                      <td class="px-4 py-2.5 relative">
+                        <button onclick="toggleMenu(this)" class="text-muted">
+                          ⋯
+                        </button>
+                        <div
+                          class="hidden absolute right-4 mt-1 bg-card border border-c rounded shadow-lg w-28 z-10 py-1 menu"
+                        >
+                          <a href="#" class="block px-3 py-1.5 hover-bg text-sm"
+                            >Edit</a
+                          >
+                          <a href="#" class="block px-3 py-1.5 hover-bg text-sm"
+                            >Duplicate</a
+                          >
+                          <a
+                            href="#"
+                            class="block px-3 py-1.5 hover-bg text-sm text-red-500"
+                            >Delete</a
+                          >
+                        </div>
+                      </td>
+                    </tr>
+                    <tr class="border-b border-c hover-bg">
+                      <td class="px-4 py-2.5 font-medium">Item three</td>
+                      <td class="px-4 py-2.5">
+                        <span
+                          class="px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                          >Active</span
+                        >
+                      </td>
+                      <td class="px-4 py-2.5 text-muted">Esther Howard</td>
+                      <td class="px-4 py-2.5 text-muted">1d ago</td>
+                      <td class="px-4 py-2.5 relative">
+                        <button onclick="toggleMenu(this)" class="text-muted">
+                          ⋯
+                        </button>
+                        <div
+                          class="hidden absolute right-4 mt-1 bg-card border border-c rounded shadow-lg w-28 z-10 py-1 menu"
+                        >
+                          <a href="#" class="block px-3 py-1.5 hover-bg text-sm"
+                            >Edit</a
+                          >
+                          <a href="#" class="block px-3 py-1.5 hover-bg text-sm"
+                            >Duplicate</a
+                          >
+                          <a
+                            href="#"
+                            class="block px-3 py-1.5 hover-bg text-sm text-red-500"
+                            >Delete</a
+                          >
+                        </div>
+                      </td>
+                    </tr>
+                    <tr class="hover-bg">
+                      <td class="px-4 py-2.5 font-medium">Item four</td>
+                      <td class="px-4 py-2.5">
+                        <span
+                          class="px-2 py-0.5 rounded-full text-xs bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                          >Inactive</span
+                        >
+                      </td>
+                      <td class="px-4 py-2.5 text-muted">Cody Fisher</td>
+                      <td class="px-4 py-2.5 text-muted">2d ago</td>
+                      <td class="px-4 py-2.5 relative">
+                        <button onclick="toggleMenu(this)" class="text-muted">
+                          ⋯
+                        </button>
+                        <div
+                          class="hidden absolute right-4 mt-1 bg-card border border-c rounded shadow-lg w-28 z-10 py-1 menu"
+                        >
+                          <a href="#" class="block px-3 py-1.5 hover-bg text-sm"
+                            >Edit</a
+                          >
+                          <a href="#" class="block px-3 py-1.5 hover-bg text-sm"
+                            >Duplicate</a
+                          >
+                          <a
+                            href="#"
+                            class="block px-3 py-1.5 hover-bg text-sm text-red-500"
+                            >Delete</a
+                          >
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div
+                class="px-4 py-2.5 border-t border-c flex items-center justify-between text-xs text-muted"
+              >
+                <span>Page 1 of 6</span>
+                <div class="flex gap-2">
+                  <button class="px-2.5 py-1 rounded border border-c">
+                    Previous
+                  </button>
+                  <button class="px-2.5 py-1 rounded border border-c">
+                    Next
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right column: simple panels -->
+            <div class="space-y-4">
+              <div class="bg-card border border-c rounded">
+                <div class="px-4 py-3 border-b border-c">
+                  <h2 class="font-medium text-sm">Quick actions</h2>
+                </div>
+                <div class="p-3 space-y-2 text-sm">
+                  <button
+                    class="w-full text-left px-3 py-2 rounded hover-bg border border-c"
+                  >
+                    Create new item
+                  </button>
+                  <button
+                    class="w-full text-left px-3 py-2 rounded hover-bg border border-c"
+                  >
+                    Invite a member
+                  </button>
+                  <button
+                    class="w-full text-left px-3 py-2 rounded hover-bg border border-c"
+                  >
+                    View reports
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-card border border-c rounded">
+                <div
+                  class="px-4 py-3 border-b border-c flex items-center justify-between"
+                >
+                  <h2 class="font-medium text-sm">Recent activity</h2>
+                </div>
+                <ul
+                  class="text-sm divide-y"
+                  style="border-color: var(--border)"
+                >
+                  <li class="px-4 py-2.5 hover-bg">
+                    <span class="font-medium">Jane Cooper</span>
+                    <span class="text-muted">updated Item one</span>
+                    <div class="text-xs text-muted mt-0.5">2h ago</div>
+                  </li>
+                  <li class="px-4 py-2.5 hover-bg">
+                    <span class="font-medium">Wade Warren</span>
+                    <span class="text-muted">created Item two</span>
+                    <div class="text-xs text-muted mt-0.5">5h ago</div>
+                  </li>
+                  <li class="px-4 py-2.5 hover-bg">
+                    <span class="font-medium">Esther Howard</span>
+                    <span class="text-muted">commented on Item three</span>
+                    <div class="text-xs text-muted mt-0.5">1d ago</div>
+                  </li>
+                  <li class="px-4 py-2.5 hover-bg">
+                    <span class="font-medium">Cody Fisher</span>
+                    <span class="text-muted">closed Item four</span>
+                    <div class="text-xs text-muted mt-0.5">2d ago</div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script>
+      function openMobile() {
+        document
+          .getElementById('slideover')
+          .classList.remove('-translate-x-full');
+        document.getElementById('overlay').classList.remove('hidden');
+      }
+      function closeMobile() {
+        document.getElementById('slideover').classList.add('-translate-x-full');
+        document.getElementById('overlay').classList.add('hidden');
+      }
+      let collapsed = false;
+      function collapseSidebar() {
+        collapsed = !collapsed;
+        document.getElementById('sidebar').style.width = collapsed
+          ? '64px'
+          : '240px';
+        document
+          .querySelectorAll('.nav-label')
+          .forEach((el) => (el.style.display = collapsed ? 'none' : ''));
+      }
+      function toggleMenu(btn) {
+        document.querySelectorAll('.menu').forEach((m) => {
+          if (m !== btn.nextElementSibling) m.classList.add('hidden');
+        });
+        btn.nextElementSibling.classList.toggle('hidden');
+      }
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('td'))
+          document
+            .querySelectorAll('.menu')
+            .forEach((m) => m.classList.add('hidden'));
+      });
+    </script>
+  </body>
+</html>

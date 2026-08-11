@@ -1,5 +1,6 @@
 import { createRootRoute, Outlet, redirect } from '@tanstack/react-router';
-import { useAuth, useAuthStore, LogoutButton } from '@/modules/auth';
+import { useAuth, useAuthStore } from '@/modules/auth';
+import { Shell } from '@/modules/shell';
 
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
@@ -31,28 +32,15 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
+    return <Outlet />;
+  }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {isAuthenticated && (
-        <header className="h-14 border-b border-c bg-card px-4 md:px-6 flex items-center justify-between sticky top-0 z-20">
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-semibold tracking-tight">
-              Console
-            </span>
-            {user?.email && (
-              <span className="text-xs mono text-muted border-l border-c pl-3">
-                {user.email}
-              </span>
-            )}
-          </div>
-          <LogoutButton />
-        </header>
-      )}
-      <main className="flex-1">
-        <Outlet />
-      </main>
-    </div>
+    <Shell>
+      <Outlet />
+    </Shell>
   );
 }

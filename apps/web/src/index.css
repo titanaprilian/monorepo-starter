@@ -52,6 +52,10 @@ body {
   color: var(--fg);
 }
 
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
 .bg-card {
   background: var(--card);
 }

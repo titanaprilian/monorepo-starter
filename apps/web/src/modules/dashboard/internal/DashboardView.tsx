@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import { MetricsGrid } from './MetricsGrid';
 import { QuickActions } from './QuickActions';
 import { RecentActivity } from './RecentActivity';
@@ -15,6 +16,11 @@ export function DashboardView() {
         </div>
         <button
           type="button"
+          onClick={() =>
+            toast.success('item.create', {
+              description: 'new item created successfully',
+            })
+          }
           className="px-3 py-1.5 rounded bg-primary text-primary-fg text-xs font-medium cursor-pointer hover:opacity-90 transition-opacity"
         >
           + Add new

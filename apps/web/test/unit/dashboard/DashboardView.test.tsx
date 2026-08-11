@@ -1,6 +1,7 @@
-import { renderWithProviders, screen } from '../../utils';
+import { renderWithProviders, screen, userEvent } from '../../utils';
 import { describe, expect, it } from 'vitest';
 import { DashboardView } from '@/modules/dashboard';
+import { Toaster } from '@/components/ui/sonner';
 
 describe('DashboardView component', () => {
   it('renders page heading, description, and action button', () => {
@@ -15,6 +16,22 @@ describe('DashboardView component', () => {
     expect(
       screen.getByRole('button', { name: '+ Add new' })
     ).toBeInTheDocument();
+  });
+
+  it('triggers a success toast when + Add new button is clicked', async () => {
+    renderWithProviders(
+      <>
+        <DashboardView />
+        <Toaster />
+      </>
+    );
+
+    const user = userEvent.setup();
+    const addButton = screen.getByRole('button', { name: '+ Add new' });
+    await user.click(addButton);
+
+    expect(await screen.findByText('item.create')).toBeInTheDocument();
+    expect(screen.getByText('new item created successfully')).toBeInTheDocument();
   });
 
   it('renders metrics grid with correct placeholder values and trends', () => {

@@ -6,9 +6,15 @@ describe('DashboardView component', () => {
   it('renders page heading, description, and action button', () => {
     renderWithProviders(<DashboardView />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
-    expect(screen.getByText('Overview of your data for this period.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '+ Add new' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Dashboard' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Overview of your data for this period.')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: '+ Add new' })
+    ).toBeInTheDocument();
   });
 
   it('renders metrics grid with correct placeholder values and trends', () => {
@@ -34,16 +40,26 @@ describe('DashboardView component', () => {
   it('renders quick actions panel with action buttons', () => {
     renderWithProviders(<DashboardView />);
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Quick actions' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Create new item' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Invite a member' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'View reports' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Quick actions' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Create new item' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Invite a member' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'View reports' })
+    ).toBeInTheDocument();
   });
 
   it('renders recent activity feed', () => {
     renderWithProviders(<DashboardView />);
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Recent activity' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Recent activity' })
+    ).toBeInTheDocument();
     expect(screen.getByText('updated Item one')).toBeInTheDocument();
 
     expect(screen.getByText('created Item two')).toBeInTheDocument();
@@ -56,7 +72,9 @@ describe('DashboardView component', () => {
   it('renders recent items data table', () => {
     renderWithProviders(<DashboardView />);
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Recent items' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Recent items' })
+    ).toBeInTheDocument();
     expect(screen.getByText('24 total')).toBeInTheDocument();
   });
 });

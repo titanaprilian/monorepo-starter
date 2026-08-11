@@ -20,7 +20,9 @@ describe('Input component', () => {
 
   it('handles user input typing', async () => {
     const handleChange = vi.fn();
-    const { user } = renderWithProviders(<Input placeholder="type here" onChange={handleChange} />);
+    const { user } = renderWithProviders(
+      <Input placeholder="type here" onChange={handleChange} />
+    );
 
     const input = screen.getByPlaceholderText('type here');
     await user.type(input, 'hello@example.com');

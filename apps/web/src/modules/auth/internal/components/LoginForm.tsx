@@ -68,7 +68,11 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="space-y-4"
+          noValidate
+        >
           <div>
             <Label
               htmlFor="email"
@@ -127,11 +131,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
             Remember this device
           </Label>
 
-          <Button
-            type="submit"
-            disabled={isPending}
-            className="w-full mono"
-          >
+          <Button type="submit" disabled={isPending} className="w-full mono">
             {isPending ? 'signing_in...' : 'sign_in →'}
           </Button>
         </form>
@@ -146,4 +146,3 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     </div>
   );
 }
-

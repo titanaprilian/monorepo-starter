@@ -23,6 +23,7 @@ export const useAuth = () => {
   const login = useAuthStore((state) => state.login);
   const register = useAuthStore((state) => state.register);
   const logout = useAuthStore((state) => state.logout);
+  const logoutAll = useAuthStore((state) => state.logoutAll);
 
   return {
     user,
@@ -33,6 +34,7 @@ export const useAuth = () => {
     login,
     register,
     logout,
+    logoutAll,
   };
 };
 

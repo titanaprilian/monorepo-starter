@@ -69,7 +69,9 @@ describe('Shell layout component', () => {
 
     const avatars = screen.getAllByAltText('User avatar');
     expect(avatars.length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/user@email.com|User Name/).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(/user@email.com|User Name/).length
+    ).toBeGreaterThan(0);
   });
 
   it('toggles theme when theme button in header is clicked', async () => {

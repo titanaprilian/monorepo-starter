@@ -8,4 +8,3 @@ export interface ThemeState {
 }
 
 export const useThemeStore = useUIStore;
-

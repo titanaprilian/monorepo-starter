@@ -9,8 +9,10 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-primary text-primary-fg hover:opacity-90',
-        secondary: 'border border-c bg-transparent text-fg hover:bg-[var(--hover)]',
-        outline: 'border border-c bg-transparent text-fg hover:bg-[var(--hover)]',
+        secondary:
+          'border border-c bg-transparent text-fg hover:bg-[var(--hover)]',
+        outline:
+          'border border-c bg-transparent text-fg hover:bg-[var(--hover)]',
         ghost: 'hover:bg-[var(--hover)] text-fg',
         link: 'text-primary underline-offset-4 hover:underline',
       },
@@ -29,7 +31,8 @@ const buttonVariants = cva(
 );
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+  extends
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
 }
@@ -49,4 +52,3 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 Button.displayName = 'Button';
 
 export { Button, buttonVariants };
-

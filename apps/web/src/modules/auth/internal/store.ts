@@ -15,6 +15,7 @@ export interface AuthState {
   login: (credentials: VerifyCredentialsInput) => Promise<boolean>;
   register: (credentials: RegisterInput) => Promise<boolean>;
   logout: () => Promise<void>;
+  logoutAll: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -213,6 +214,21 @@ export const useAuthStore = create<AuthState>((set) => ({
   logout: async () => {
     try {
       await api.auth.logout.post({});
+    } catch {
+      // Ignore logout network errors
+    }
+    setAccessToken(null);
+    set({
+      user: null,
+      isAuthenticated: false,
+      isLoading: false,
+      error: null,
+    });
+  },
+
+  logoutAll: async () => {
+    try {
+      await api.auth['logout-all'].post({});
     } catch {
       // Ignore logout network errors
     }

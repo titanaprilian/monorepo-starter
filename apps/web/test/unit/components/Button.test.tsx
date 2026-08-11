@@ -5,7 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 describe('Button component', () => {
   it('renders children correctly', () => {
     renderWithProviders(<Button>Click me</Button>);
-    expect(screen.getByRole('button', { name: 'Click me' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Click me' })
+    ).toBeInTheDocument();
   });
 
   it('applies default primary styling classes using CSS variables', () => {
@@ -24,7 +26,9 @@ describe('Button component', () => {
 
   it('handles click events', async () => {
     const handleClick = vi.fn();
-    const { user } = renderWithProviders(<Button onClick={handleClick}>Submit</Button>);
+    const { user } = renderWithProviders(
+      <Button onClick={handleClick}>Submit</Button>
+    );
 
     await user.click(screen.getByRole('button', { name: 'Submit' }));
     expect(handleClick).toHaveBeenCalledTimes(1);
@@ -32,7 +36,11 @@ describe('Button component', () => {
 
   it('respects disabled state', async () => {
     const handleClick = vi.fn();
-    const { user } = renderWithProviders(<Button disabled onClick={handleClick}>Disabled</Button>);
+    const { user } = renderWithProviders(
+      <Button disabled onClick={handleClick}>
+        Disabled
+      </Button>
+    );
 
     const button = screen.getByRole('button', { name: 'Disabled' });
     expect(button).toBeDisabled();

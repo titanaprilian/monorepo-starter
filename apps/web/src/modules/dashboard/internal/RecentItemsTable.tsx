@@ -9,15 +9,41 @@ export interface RecentItem {
 }
 
 const ITEMS: RecentItem[] = [
-  { id: '1', name: 'Item one', status: 'Active', assignee: 'Jane Cooper', date: '2h ago' },
-  { id: '2', name: 'Item two', status: 'Pending', assignee: 'Wade Warren', date: '5h ago' },
-  { id: '3', name: 'Item three', status: 'Active', assignee: 'Esther Howard', date: '1d ago' },
-  { id: '4', name: 'Item four', status: 'Inactive', assignee: 'Cody Fisher', date: '2d ago' },
+  {
+    id: '1',
+    name: 'Item one',
+    status: 'Active',
+    assignee: 'Jane Cooper',
+    date: '2h ago',
+  },
+  {
+    id: '2',
+    name: 'Item two',
+    status: 'Pending',
+    assignee: 'Wade Warren',
+    date: '5h ago',
+  },
+  {
+    id: '3',
+    name: 'Item three',
+    status: 'Active',
+    assignee: 'Esther Howard',
+    date: '1d ago',
+  },
+  {
+    id: '4',
+    name: 'Item four',
+    status: 'Inactive',
+    assignee: 'Cody Fisher',
+    date: '2d ago',
+  },
 ];
 
 const statusStyles: Record<RecentItem['status'], string> = {
-  Active: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-  Pending: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+  Active:
+    'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+  Pending:
+    'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
   Inactive: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
 };
 

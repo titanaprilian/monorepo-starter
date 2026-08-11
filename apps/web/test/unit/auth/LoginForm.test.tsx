@@ -15,7 +15,10 @@ describe('loginSchema', () => {
   });
 
   it('validates email format', () => {
-    const result = loginSchema.safeParse({ email: 'invalid-email', password: 'secretpassword' });
+    const result = loginSchema.safeParse({
+      email: 'invalid-email',
+      password: 'secretpassword',
+    });
     expect(result.success).toBe(false);
   });
 
@@ -56,8 +59,12 @@ describe('LoginForm component', () => {
 
     expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: /remember this device/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /sign_in/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('checkbox', { name: /remember this device/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /sign_in/i })
+    ).toBeInTheDocument();
   });
 
   it('displays validation errors when submitting empty form', async () => {
@@ -77,7 +84,9 @@ describe('LoginForm component', () => {
 
     await user.type(screen.getByLabelText(/email/i), 'dev@company.com');
     await user.type(screen.getByLabelText(/password/i), 'securePassword123');
-    await user.click(screen.getByRole('checkbox', { name: /remember this device/i }));
+    await user.click(
+      screen.getByRole('checkbox', { name: /remember this device/i })
+    );
 
     await user.click(screen.getByRole('button', { name: /sign_in/i }));
 

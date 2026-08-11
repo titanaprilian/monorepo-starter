@@ -5,7 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 describe('Checkbox component', () => {
   it('renders checkbox input', () => {
     renderWithProviders(<Checkbox aria-label="Remember this device" />);
-    const checkbox = screen.getByRole('checkbox', { name: 'Remember this device' });
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'Remember this device',
+    });
     expect(checkbox).toBeInTheDocument();
   });
 
@@ -19,7 +21,10 @@ describe('Checkbox component', () => {
   it('toggles checked state when clicked', async () => {
     const handleCheckedChange = vi.fn();
     const { user } = renderWithProviders(
-      <Checkbox aria-label="Toggle test" onCheckedChange={handleCheckedChange} />
+      <Checkbox
+        aria-label="Toggle test"
+        onCheckedChange={handleCheckedChange}
+      />
     );
 
     const checkbox = screen.getByRole('checkbox', { name: 'Toggle test' });
@@ -37,10 +42,16 @@ describe('Checkbox component', () => {
   it('supports disabled state', async () => {
     const handleCheckedChange = vi.fn();
     const { user } = renderWithProviders(
-      <Checkbox aria-label="Disabled checkbox" disabled onCheckedChange={handleCheckedChange} />
+      <Checkbox
+        aria-label="Disabled checkbox"
+        disabled
+        onCheckedChange={handleCheckedChange}
+      />
     );
 
-    const checkbox = screen.getByRole('checkbox', { name: 'Disabled checkbox' });
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'Disabled checkbox',
+    });
     expect(checkbox).toBeDisabled();
 
     await user.click(checkbox);

@@ -163,7 +163,10 @@ export function Shell({ children }: ShellProps) {
 
         {/* User Profile at bottom */}
         <div className="p-3 border-t border-c">
-          <div className="flex items-center gap-3 px-2 py-2">
+          <Link
+            to="/profile"
+            className="flex items-center gap-3 px-2 py-2 rounded-sm hover-bg transition-colors"
+          >
             <img
               src="https://i.pravatar.cc/32?img=12"
               alt="User avatar"
@@ -172,14 +175,14 @@ export function Shell({ children }: ShellProps) {
             {!sidebarCollapsed && (
               <div className="leading-tight overflow-hidden">
                 <div className="text-sm font-medium truncate">
-                  {user?.email?.split('@')[0] ?? 'User Name'}
+                  {user?.name ?? user?.email?.split('@')[0] ?? 'User Name'}
                 </div>
                 <div className="text-xs text-muted truncate">
                   {user?.email ?? 'user@email.com'}
                 </div>
               </div>
             )}
-          </div>
+          </Link>
         </div>
       </aside>
 
@@ -257,7 +260,11 @@ export function Shell({ children }: ShellProps) {
           </a>
         </nav>
         <div className="p-3 border-t border-c">
-          <div className="flex items-center gap-3 px-2 py-2">
+          <Link
+            to="/profile"
+            onClick={() => setIsMobileOpen(false)}
+            className="flex items-center gap-3 px-2 py-2 rounded-sm hover-bg transition-colors"
+          >
             <img
               src="https://i.pravatar.cc/32?img=12"
               alt="User avatar"
@@ -265,13 +272,13 @@ export function Shell({ children }: ShellProps) {
             />
             <div className="leading-tight overflow-hidden">
               <div className="text-sm font-medium truncate">
-                {user?.email?.split('@')[0] ?? 'User Name'}
+                {user?.name ?? user?.email?.split('@')[0] ?? 'User Name'}
               </div>
               <div className="text-xs text-muted truncate">
                 {user?.email ?? 'user@email.com'}
               </div>
             </div>
-          </div>
+          </Link>
         </div>
       </aside>
 

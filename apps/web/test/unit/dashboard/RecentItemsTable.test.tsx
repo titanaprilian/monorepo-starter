@@ -6,7 +6,9 @@ describe('RecentItemsTable component', () => {
   it('renders table header, item count, and column headers', () => {
     renderWithProviders(<RecentItemsTable />);
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Recent items' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Recent items' })
+    ).toBeInTheDocument();
     expect(screen.getByText('24 total')).toBeInTheDocument();
 
     expect(screen.getByText('Name ↕')).toBeInTheDocument();
@@ -68,7 +70,9 @@ describe('RecentItemsTable component', () => {
     renderWithProviders(<RecentItemsTable />);
 
     expect(screen.getByText('Page 1 of 6')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Previous' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Previous' })
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
   });
 });

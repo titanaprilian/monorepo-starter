@@ -164,9 +164,11 @@ export function Shell({ children }: ShellProps) {
         {/* User Profile at bottom */}
         <div className="p-3 border-t border-c">
           <div className="flex items-center gap-3 px-2 py-2">
-            <div className="w-8 h-8 rounded-full bg-primary/10 border border-c flex items-center justify-center shrink-0 font-medium text-xs text-primary uppercase">
-              {user?.email ? user.email.slice(0, 2) : 'UN'}
-            </div>
+            <img
+              src="https://i.pravatar.cc/32?img=12"
+              alt="User avatar"
+              className="w-8 h-8 rounded-full shrink-0"
+            />
             {!sidebarCollapsed && (
               <div className="leading-tight overflow-hidden">
                 <div className="text-sm font-medium truncate">
@@ -185,12 +187,14 @@ export function Shell({ children }: ShellProps) {
       {isMobileOpen && (
         <div
           onClick={() => setIsMobileOpen(false)}
+          data-testid="mobile-overlay"
           className="fixed inset-0 bg-black/40 z-30 md:hidden"
         />
       )}
 
       {/* Mobile Slide-over Sidebar */}
       <aside
+        data-testid="mobile-sidebar"
         className={`fixed z-40 top-0 left-0 h-full w-64 bg-sidebar border-r border-c transition-transform duration-300 md:hidden flex flex-col ${
           isMobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
@@ -252,6 +256,23 @@ export function Shell({ children }: ShellProps) {
             Settings
           </a>
         </nav>
+        <div className="p-3 border-t border-c">
+          <div className="flex items-center gap-3 px-2 py-2">
+            <img
+              src="https://i.pravatar.cc/32?img=12"
+              alt="User avatar"
+              className="w-8 h-8 rounded-full shrink-0"
+            />
+            <div className="leading-tight overflow-hidden">
+              <div className="text-sm font-medium truncate">
+                {user?.email?.split('@')[0] ?? 'User Name'}
+              </div>
+              <div className="text-xs text-muted truncate">
+                {user?.email ?? 'user@email.com'}
+              </div>
+            </div>
+          </div>
+        </div>
       </aside>
 
       {/* Main Container */}

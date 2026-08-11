@@ -40,7 +40,7 @@ describe('Shell layout component', () => {
     expect(screen.getAllByText('Dashboard').length).toBeGreaterThan(0);
   });
 
-  it('toggles sidebar collapse state when collapse button is clicked', async () => {
+  it('toggles sidebar collapse state and updates desktop sidebar width and label visibility', async () => {
     const { user } = renderWithProviders(
       <Shell>
         <div>Content</div>
@@ -49,12 +49,27 @@ describe('Shell layout component', () => {
 
     const toggleBtn = screen.getByRole('button', { name: /toggle sidebar/i });
     expect(useUIStore.getState().sidebarCollapsed).toBe(false);
+    expect(screen.getByText('default')).toBeInTheDocument();
 
     await user.click(toggleBtn);
     expect(useUIStore.getState().sidebarCollapsed).toBe(true);
+    expect(screen.queryByText('default')).not.toBeInTheDocument();
 
     await user.click(toggleBtn);
     expect(useUIStore.getState().sidebarCollapsed).toBe(false);
+    expect(screen.getByText('default')).toBeInTheDocument();
+  });
+
+  it('renders user profile stub in the sidebar', () => {
+    renderWithProviders(
+      <Shell>
+        <div>Content</div>
+      </Shell>
+    );
+
+    const avatars = screen.getAllByAltText('User avatar');
+    expect(avatars.length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/user@email.com|User Name/).length).toBeGreaterThan(0);
   });
 
   it('toggles theme when theme button in header is clicked', async () => {
@@ -74,7 +89,7 @@ describe('Shell layout component', () => {
     expect(useUIStore.getState().theme).toBe('light');
   });
 
-  it('toggles mobile slideover when hamburger button is clicked', async () => {
+  it('toggles mobile slideover when hamburger button is clicked and closes on overlay click', async () => {
     const { user } = renderWithProviders(
       <Shell>
         <div>Content</div>
@@ -87,6 +102,10 @@ describe('Shell layout component', () => {
     const closeMenuBtn = screen.getByRole('button', { name: /close menu/i });
     expect(closeMenuBtn).toBeInTheDocument();
 
-    await user.click(closeMenuBtn);
+    const overlay = screen.getByTestId('mobile-overlay');
+    expect(overlay).toBeInTheDocument();
+
+    await user.click(overlay);
+    expect(screen.queryByTestId('mobile-overlay')).not.toBeInTheDocument();
   });
 });

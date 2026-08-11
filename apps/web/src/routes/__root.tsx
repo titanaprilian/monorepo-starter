@@ -8,9 +8,8 @@ export const Route = createRootRoute({
       location.pathname === '/login' || location.pathname === '/register';
 
     const store = useAuthStore.getState();
-    const token = localStorage.getItem('access_token');
 
-    if (!store.isAuthenticated && token && !store.user) {
+    if (!store.isAuthenticated && !store.user) {
       await store.checkAuth();
     }
 

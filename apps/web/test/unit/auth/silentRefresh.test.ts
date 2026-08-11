@@ -39,7 +39,7 @@ describe('Silent Refresh Interceptor and Store Integration', () => {
         const method = init?.method?.toUpperCase() || 'GET';
         const headers = new Headers(init?.headers);
 
-        if (url.includes('/api/auth/refresh') && method === 'POST') {
+        if (url.includes('/auth/refresh') && method === 'POST') {
           return new Response(
             JSON.stringify({
               data: {
@@ -51,7 +51,7 @@ describe('Silent Refresh Interceptor and Store Integration', () => {
           );
         }
 
-        if (url.includes('/api/auth/me')) {
+        if (url.includes('/auth/me')) {
           const authHeader = headers.get('authorization');
           if (!authHeader || !authHeader.includes('Bearer new-access-token')) {
             return new Response(
@@ -81,7 +81,7 @@ describe('Silent Refresh Interceptor and Store Integration', () => {
             ? input.toString()
             : input.url;
       const method = init?.method?.toUpperCase() || 'GET';
-      return url.includes('/api/auth/refresh') && method === 'POST';
+      return url.includes('/auth/refresh') && method === 'POST';
     });
 
     expect(refreshCalls.length).toBeGreaterThan(0);
@@ -105,7 +105,7 @@ describe('Silent Refresh Interceptor and Store Integration', () => {
         const method = init?.method?.toUpperCase() || 'GET';
         const headers = new Headers(init?.headers);
 
-        if (url.includes('/api/auth/refresh') && method === 'POST') {
+        if (url.includes('/auth/refresh') && method === 'POST') {
           refreshCallCount++;
           await new Promise((resolve) => setTimeout(resolve, 50));
           tokenAcquired = true;
@@ -152,7 +152,7 @@ describe('Silent Refresh Interceptor and Store Integration', () => {
             ? input.toString()
             : input.url;
       const method = init?.method?.toUpperCase() || 'GET';
-      return url.includes('/api/auth/refresh') && method === 'POST';
+      return url.includes('/auth/refresh') && method === 'POST';
     });
 
     expect(refreshCalls.length).toBe(1);
@@ -172,7 +172,7 @@ describe('Silent Refresh Interceptor and Store Integration', () => {
             : input.url;
       const method = init?.method?.toUpperCase() || 'GET';
 
-      if (url.includes('/api/auth/refresh') && method === 'POST') {
+      if (url.includes('/auth/refresh') && method === 'POST') {
         return new Response(
           JSON.stringify({
             error: { message: 'Invalid or expired refresh token' },

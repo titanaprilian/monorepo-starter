@@ -4,7 +4,7 @@ import type {
   VerifyCredentialsInput,
   RegisterInput,
 } from '@repo/contracts';
-import { api } from '@/lib/api';
+import { api, setAccessToken } from '@/lib/api';
 
 export interface AuthState {
   user: User | null;
@@ -24,23 +24,16 @@ export const useAuthStore = create<AuthState>((set) => ({
   error: null,
 
   checkAuth: async () => {
-    const token = localStorage.getItem('access_token');
-    if (!token) {
-      set({ user: null, isAuthenticated: false, isLoading: false });
-      return;
-    }
-
     set({ isLoading: true, error: null });
     try {
-      const authHeader = token.startsWith('Bearer ')
-        ? token
-        : `Bearer ${token}`;
-      const res = await api.auth.me.get({
-        $headers: { authorization: authHeader },
-      });
+      const res = await api.auth.me.get();
 
       if (res.data && 'data' in res.data && res.data.data) {
-        const user = res.data.data as User;
+        const rawUser = res.data.data as User;
+        const user: User = {
+          ...rawUser,
+          createdAt: new Date(rawUser.createdAt),
+        };
         set({
           user,
           isAuthenticated: true,
@@ -48,7 +41,7 @@ export const useAuthStore = create<AuthState>((set) => ({
           error: null,
         });
       } else {
-        localStorage.removeItem('access_token');
+        setAccessToken(null);
         set({
           user: null,
           isAuthenticated: false,
@@ -57,7 +50,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         });
       }
     } catch {
-      localStorage.removeItem('access_token');
+      setAccessToken(null);
       set({
         user: null,
         isAuthenticated: false,
@@ -74,11 +67,15 @@ export const useAuthStore = create<AuthState>((set) => ({
 
       if (res.data && 'data' in res.data && res.data.data) {
         const responseData = res.data.data;
-        const user = responseData.user as User;
+        const rawUser = responseData.user as User;
+        const user: User = {
+          ...rawUser,
+          createdAt: new Date(rawUser.createdAt),
+        };
         const accessToken = responseData.tokens?.accessToken;
 
         if (accessToken) {
-          localStorage.setItem('access_token', accessToken);
+          setAccessToken(accessToken);
         }
 
         set({
@@ -115,6 +112,7 @@ export const useAuthStore = create<AuthState>((set) => ({
           }
         }
 
+        setAccessToken(null);
         set({
           user: null,
           isAuthenticated: false,
@@ -126,6 +124,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch (err: unknown) {
       const errorMessage =
         err instanceof Error ? err.message : 'An unexpected error occurred';
+      setAccessToken(null);
       set({
         user: null,
         isAuthenticated: false,
@@ -143,11 +142,15 @@ export const useAuthStore = create<AuthState>((set) => ({
 
       if (res.data && 'data' in res.data && res.data.data) {
         const responseData = res.data.data;
-        const user = (responseData.user || responseData) as User;
+        const rawUser = (responseData.user || responseData) as User;
+        const user: User = {
+          ...rawUser,
+          createdAt: new Date(rawUser.createdAt),
+        };
         const accessToken = responseData.tokens?.accessToken;
 
         if (accessToken) {
-          localStorage.setItem('access_token', accessToken);
+          setAccessToken(accessToken);
         }
 
         set({
@@ -184,6 +187,7 @@ export const useAuthStore = create<AuthState>((set) => ({
           }
         }
 
+        setAccessToken(null);
         set({
           user: null,
           isAuthenticated: false,
@@ -195,6 +199,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch (err: unknown) {
       const errorMessage =
         err instanceof Error ? err.message : 'An unexpected error occurred';
+      setAccessToken(null);
       set({
         user: null,
         isAuthenticated: false,
@@ -206,15 +211,12 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: async () => {
-    const token = localStorage.getItem('access_token');
-    if (token) {
-      try {
-        await api.auth.logout.post({});
-      } catch {
-        // Ignore logout network errors
-      }
+    try {
+      await api.auth.logout.post({});
+    } catch {
+      // Ignore logout network errors
     }
-    localStorage.removeItem('access_token');
+    setAccessToken(null);
     set({
       user: null,
       isAuthenticated: false,

@@ -1,6 +1,7 @@
 import { createRootRoute, Outlet, redirect } from '@tanstack/react-router';
 import { useAuth, useAuthStore } from '@/modules/auth';
 import { Shell } from '@/modules/shell';
+import { Toaster } from '@/components/ui/sonner';
 
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
@@ -33,13 +34,16 @@ export const Route = createRootRoute({
 function RootComponent() {
   const { isAuthenticated } = useAuth();
 
-  if (!isAuthenticated) {
-    return <Outlet />;
-  }
-
   return (
-    <Shell>
-      <Outlet />
-    </Shell>
+    <>
+      {isAuthenticated ? (
+        <Shell>
+          <Outlet />
+        </Shell>
+      ) : (
+        <Outlet />
+      )}
+      <Toaster />
+    </>
   );
 }

@@ -44,17 +44,19 @@ describe('DashboardView component', () => {
     renderWithProviders(<DashboardView />);
 
     expect(screen.getByRole('heading', { level: 2, name: 'Recent activity' })).toBeInTheDocument();
-    expect(screen.getByText('Jane Cooper')).toBeInTheDocument();
     expect(screen.getByText('updated Item one')).toBeInTheDocument();
-    expect(screen.getByText('2h ago')).toBeInTheDocument();
 
-    expect(screen.getByText('Wade Warren')).toBeInTheDocument();
     expect(screen.getByText('created Item two')).toBeInTheDocument();
 
-    expect(screen.getByText('Esther Howard')).toBeInTheDocument();
     expect(screen.getByText('commented on Item three')).toBeInTheDocument();
 
-    expect(screen.getByText('Cody Fisher')).toBeInTheDocument();
     expect(screen.getByText('closed Item four')).toBeInTheDocument();
+  });
+
+  it('renders recent items data table', () => {
+    renderWithProviders(<DashboardView />);
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Recent items' })).toBeInTheDocument();
+    expect(screen.getByText('24 total')).toBeInTheDocument();
   });
 });

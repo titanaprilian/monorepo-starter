@@ -1,6 +1,7 @@
 import { MetricsGrid } from './MetricsGrid';
 import { QuickActions } from './QuickActions';
 import { RecentActivity } from './RecentActivity';
+import { RecentItemsTable } from './RecentItemsTable';
 
 export function DashboardView() {
   return (
@@ -25,10 +26,8 @@ export function DashboardView() {
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Data Table Container (lg:col-span-2) - populated by Ticket #134 */}
-        <div className="lg:col-span-2" data-testid="dashboard-table-container">
-          {/* Table placeholder slot */}
-        </div>
+        {/* Data Table */}
+        <RecentItemsTable />
 
         {/* Right side panels */}
         <div className="space-y-4">

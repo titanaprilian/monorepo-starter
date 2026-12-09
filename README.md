@@ -14,19 +14,6 @@ A TypeScript monorepo starter built with [Bun](https://bun.sh), [Elysia](https:/
 - `ARCHITECTURE.md`: Monorepo codemap, module boundaries, Eden RPC type flow, auth lifecycle, and database workflow.
 - `CONTEXT.md`: Starter domain terminology for authentication and system settings.
 
-## Feature delivery pipeline
-
-All feature and bug-fix work follows the six-step pipeline defined in [AGENTS.md](./AGENTS.md):
-
-1. **grill-me**: Establish shared understanding of requirements.
-2. **to-spec**: Write a specification document.
-3. **to-tickets**: Break work into tickets with test-writing tickets first.
-4. **implement**: Write tests first (TDD), then implement behind module boundaries.
-5. **code-review**: Review each completed ticket.
-6. **push-to-github**: Push once all tickets are complete and verified.
-
-AI agents have full permission to create, modify, and delete test files. All tests live under `test/` and follow the conventions in [AGENTS.md](./AGENTS.md).
-
 ## Getting started
 
 ### Prerequisites

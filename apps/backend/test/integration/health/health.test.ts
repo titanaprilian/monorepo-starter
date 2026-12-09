@@ -1,20 +1,20 @@
-import { describe, expect, it, beforeAll } from "vitest";
-import { buildApp, request } from "../../utils/app";
-import type { App } from "../../utils/app";
+import { describe, expect, it, beforeAll } from 'vitest';
+import { buildApp, request } from '../../utils/app';
+import type { App } from '../../utils/app';
 
-describe("health route", () => {
+describe('health route', () => {
   let app: App;
 
   beforeAll(async () => {
     app = await buildApp();
   });
 
-  it("returns 200 with status ok and db true against the real test database", async () => {
+  it('returns 200 with status ok and db true against the real test database', async () => {
     const response = await request(app, {
-      path: "/health",
+      path: '/health',
     });
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ status: "ok", db: true });
+    expect(response.body).toEqual({ status: 'ok', db: true });
   });
 });

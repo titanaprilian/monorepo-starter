@@ -189,25 +189,26 @@ describe('useAuthStore - checkAuth, login, register', () => {
 
   it('login stores user and accessToken on success', async () => {
     const createdAt = '2026-01-01T00:00:00.000Z';
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
-      new Response(
-        JSON.stringify({
-          data: {
-            id: 'user-123',
-            email: 'test@example.com',
-            name: 'Test User',
-            createdAt,
-            user: {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            data: {
               id: 'user-123',
               email: 'test@example.com',
               name: 'Test User',
               createdAt,
+              user: {
+                id: 'user-123',
+                email: 'test@example.com',
+                name: 'Test User',
+                createdAt,
+              },
+              tokens: { accessToken: 'new-access-token' },
             },
-            tokens: { accessToken: 'new-access-token' },
-          },
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      )
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
     );
 
     const ok = await useAuthStore
@@ -221,13 +222,17 @@ describe('useAuthStore - checkAuth, login, register', () => {
   });
 
   it('login extracts nested error.message on API error', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
-      new Response(
-        JSON.stringify({
-          error: { code: 'INVALID_CREDENTIALS', message: 'invalid email or password' },
-        }),
-        { status: 401, headers: { 'Content-Type': 'application/json' } }
-      )
+    vi.spyOn(globalThis, 'fetch').mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            error: {
+              code: 'INVALID_CREDENTIALS',
+              message: 'invalid email or password',
+            },
+          }),
+          { status: 401, headers: { 'Content-Type': 'application/json' } }
+        )
     );
 
     const ok = await useAuthStore
@@ -241,25 +246,26 @@ describe('useAuthStore - checkAuth, login, register', () => {
 
   it('register stores user and accessToken on success', async () => {
     const createdAt = '2026-01-01T00:00:00.000Z';
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
-      new Response(
-        JSON.stringify({
-          data: {
-            id: 'user-456',
-            email: 'new@example.com',
-            name: 'New User',
-            createdAt,
-            user: {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            data: {
               id: 'user-456',
               email: 'new@example.com',
               name: 'New User',
               createdAt,
+              user: {
+                id: 'user-456',
+                email: 'new@example.com',
+                name: 'New User',
+                createdAt,
+              },
+              tokens: { accessToken: 'reg-access-token' },
             },
-            tokens: { accessToken: 'reg-access-token' },
-          },
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      )
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
     );
 
     const ok = await useAuthStore.getState().register({

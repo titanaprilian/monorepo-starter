@@ -1,4 +1,4 @@
-import type { createApp } from "@/app";
+import type { createApp } from '@/app';
 
 export type App = ReturnType<typeof createApp>;
 
@@ -23,9 +23,10 @@ export interface RequestResult {
  * test file.
  */
 export async function buildApp(): Promise<App> {
-  const { createApp } = await import("@/app");
-  const { createAuthenticationService } = await import("@/modules/authentication");
-  const { createDbClient } = await import("@repo/db");
+  const { createApp } = await import('@/app');
+  const { createAuthenticationService } =
+    await import('@/modules/authentication');
+  const { createDbClient } = await import('@repo/db');
 
   const db = createDbClient(process.env.DATABASE_URL);
   const auth = createAuthenticationService(db);
@@ -41,11 +42,11 @@ export async function request(
   app: App,
   options: RequestOptions
 ): Promise<RequestResult> {
-  const url = new URL(options.path, "http://localhost");
+  const url = new URL(options.path, 'http://localhost');
   const headers = new Headers();
 
   if (options.body) {
-    headers.set("Content-Type", "application/json");
+    headers.set('Content-Type', 'application/json');
   }
 
   if (options.headers) {
@@ -57,12 +58,12 @@ export async function request(
   if (options.cookies) {
     const cookieHeader = Object.entries(options.cookies)
       .map(([name, value]) => `${name}=${value}`)
-      .join("; ");
-    headers.append("Cookie", cookieHeader);
+      .join('; ');
+    headers.append('Cookie', cookieHeader);
   }
 
   const init: RequestInit = {
-    method: options.method ?? "GET",
+    method: options.method ?? 'GET',
     headers,
   };
 
@@ -114,8 +115,9 @@ function parseSetCookieHeaders(headers: Headers): Record<string, string> {
   }
 
   for (const raw of setCookie) {
-    const [nameValue] = raw.split(";");
-    const [name, value] = nameValue.split("=");
+    const [nameValue] = raw.split(';');
+    if (!nameValue) continue;
+    const [name, value] = nameValue.split('=');
     if (name && value !== undefined) {
       cookies[name.trim()] = value.trim();
     }

@@ -14,7 +14,11 @@ describe('api client', () => {
     await api.health.get();
 
     expect(fetchSpy).toHaveBeenCalled();
-    const [, init] = fetchSpy.mock.calls[0];
+    const firstCall = fetchSpy.mock.calls[0];
+    if (!firstCall) {
+      throw new Error('expected fetch to have been called');
+    }
+    const [, init] = firstCall;
     expect(init).toHaveProperty('credentials', 'include');
 
     fetchSpy.mockRestore();

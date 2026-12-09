@@ -1,5 +1,5 @@
-import { createHmac, randomUUID } from "node:crypto";
-import { request, type App } from "./app";
+import { createHmac, randomUUID } from 'node:crypto';
+import { request, type App } from './app';
 
 export interface AuthResult {
   user: {
@@ -17,7 +17,7 @@ export interface RegisterUserOptions {
   name?: string;
   email?: string;
   password?: string;
-  clientType?: "web" | "mobile";
+  clientType?: 'web' | 'mobile';
 }
 
 export interface LoginCredentials {
@@ -38,16 +38,16 @@ export async function registerUser(
   overrides: RegisterUserOptions = {}
 ): Promise<AuthResult> {
   const payload = {
-    name: overrides.name ?? "Test User",
+    name: overrides.name ?? 'Test User',
     email: overrides.email ?? `user-${randomUUID()}@example.com`,
-    password: overrides.password ?? "password123",
+    password: overrides.password ?? 'password123',
   };
 
   const response = await request(app, {
-    method: "POST",
-    path: "/auth/register",
+    method: 'POST',
+    path: '/auth/register',
     headers: overrides.clientType
-      ? { "x-client-type": overrides.clientType }
+      ? { 'x-client-type': overrides.clientType }
       : undefined,
     body: payload,
   });
@@ -62,14 +62,14 @@ export async function registerUser(
 
   const data = response.body as {
     data: {
-      user: AuthResult["user"];
+      user: AuthResult['user'];
       tokens: { accessToken: string; refreshToken: string };
     };
   };
   const refreshToken =
-    overrides.clientType === "mobile"
+    overrides.clientType === 'mobile'
       ? data.data.tokens.refreshToken
-      : response.cookies.refreshToken ?? "";
+      : (response.cookies.refreshToken ?? '');
 
   return {
     user: data.data.user,
@@ -86,12 +86,12 @@ export async function registerUser(
 export async function loginUser(
   app: App,
   creds: LoginCredentials,
-  clientType: "web" | "mobile" = "web"
+  clientType: 'web' | 'mobile' = 'web'
 ): Promise<AuthResult> {
   const response = await request(app, {
-    method: "POST",
-    path: "/auth/login",
-    headers: clientType ? { "x-client-type": clientType } : undefined,
+    method: 'POST',
+    path: '/auth/login',
+    headers: clientType ? { 'x-client-type': clientType } : undefined,
     body: creds,
   });
 
@@ -105,14 +105,14 @@ export async function loginUser(
 
   const data = response.body as {
     data: {
-      user: AuthResult["user"];
+      user: AuthResult['user'];
       tokens: { accessToken: string; refreshToken: string };
     };
   };
   const refreshToken =
-    clientType === "mobile"
+    clientType === 'mobile'
       ? data.data.tokens.refreshToken
-      : response.cookies.refreshToken ?? "";
+      : (response.cookies.refreshToken ?? '');
 
   return {
     user: data.data.user,
@@ -141,23 +141,23 @@ export function signTestToken(
 ): string {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
-    throw new Error("JWT_SECRET is not defined");
+    throw new Error('JWT_SECRET is not defined');
   }
 
-  const header = { alg: "HS256", typ: "JWT" };
+  const header = { alg: 'HS256', typ: 'JWT' };
   const exp =
     Math.floor(Date.now() / 1000) + (options.expiresInSeconds ?? 15 * 60);
 
   const encodedHeader = Buffer.from(JSON.stringify(header)).toString(
-    "base64url"
+    'base64url'
   );
   const encodedPayload = Buffer.from(
     JSON.stringify({ ...payload, exp })
-  ).toString("base64url");
+  ).toString('base64url');
   const signatureInput = `${encodedHeader}.${encodedPayload}`;
-  const signature = createHmac("sha256", secret)
+  const signature = createHmac('sha256', secret)
     .update(signatureInput)
-    .digest("base64url");
+    .digest('base64url');
 
   return `${signatureInput}.${signature}`;
 }

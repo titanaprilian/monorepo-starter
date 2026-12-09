@@ -1,4 +1,4 @@
-import { Elysia, t } from "elysia";
+import { Elysia, t } from 'elysia';
 import {
   AccountLockedError,
   EmailAlreadyRegisteredError,
@@ -7,10 +7,10 @@ import {
   UnauthorizedError,
   UserNotFoundError,
   type AuthenticationService,
-} from "@repo/contracts";
-import { errorResponse, successResponse } from "../../lib/response";
-import { createAuthenticationServiceInternal } from "./internal/authentication-service";
-import { verifyJwt } from "./internal/jwt";
+} from '@repo/contracts';
+import { errorResponse, successResponse } from '../../lib/response';
+import { createAuthenticationServiceInternal } from './internal/authentication-service';
+import { verifyJwt } from './internal/jwt';
 
 export interface AuthRoutesOptions {
   db?: Parameters<typeof createAuthenticationServiceInternal>[0];
@@ -18,15 +18,16 @@ export interface AuthRoutesOptions {
 }
 
 export const authRoutes = (options: AuthRoutesOptions) => {
-  const auth = options.authService ?? createAuthenticationServiceInternal(options.db!);
+  const auth =
+    options.authService ?? createAuthenticationServiceInternal(options.db!);
 
-  return new Elysia({ name: "auth-routes" })
+  return new Elysia({ name: 'auth-routes' })
     .post(
-      "/auth/register",
+      '/auth/register',
       async ({ body, set, headers, cookie: { refreshToken } }) => {
         try {
           const result = await auth.register(body);
-          const isMobile = headers["x-client-type"] === "mobile";
+          const isMobile = headers['x-client-type'] === 'mobile';
 
           if (isMobile) {
             return successResponse({
@@ -38,12 +39,12 @@ export const authRoutes = (options: AuthRoutesOptions) => {
               },
             });
           } else {
-            refreshToken.set({
+            refreshToken?.set({
               value: result.tokens.refreshToken,
               httpOnly: true,
               secure: true,
-              path: "/",
-              sameSite: "lax",
+              path: '/',
+              sameSite: 'lax',
             });
             return successResponse({
               ...result.user,
@@ -72,11 +73,11 @@ export const authRoutes = (options: AuthRoutesOptions) => {
       }
     )
     .post(
-      "/auth/login",
+      '/auth/login',
       async ({ body, set, headers, cookie: { refreshToken } }) => {
         try {
           const result = await auth.verifyCredentials(body);
-          const isMobile = headers["x-client-type"] === "mobile";
+          const isMobile = headers['x-client-type'] === 'mobile';
 
           if (isMobile) {
             return successResponse({
@@ -88,12 +89,12 @@ export const authRoutes = (options: AuthRoutesOptions) => {
               },
             });
           } else {
-            refreshToken.set({
+            refreshToken?.set({
               value: result.tokens.refreshToken,
               httpOnly: true,
               secure: true,
-              path: "/",
-              sameSite: "lax",
+              path: '/',
+              sameSite: 'lax',
             });
             return successResponse({
               ...result.user,
@@ -120,44 +121,45 @@ export const authRoutes = (options: AuthRoutesOptions) => {
         }),
       }
     )
-    .get(
-      "/auth/me",
-      async ({ headers, set }) => {
-        const authHeader = headers["authorization"];
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
-          return errorResponse(set, 401, new UnauthorizedError("missing or invalid authorization header"));
-        }
-        const token = authHeader.substring(7);
-        try {
-          const payload = verifyJwt(token);
-          const user = await auth.getUserProfile(payload.sub);
-          return successResponse(user);
-        } catch (error) {
-          if (error instanceof UserNotFoundError) {
-            return errorResponse(set, 404, error);
-          }
-          return errorResponse(set, 401, new UnauthorizedError("unauthorized"));
-        }
+    .get('/auth/me', async ({ headers, set }) => {
+      const authHeader = headers['authorization'];
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return errorResponse(
+          set,
+          401,
+          new UnauthorizedError('missing or invalid authorization header')
+        );
       }
-    )
+      const token = authHeader.substring(7);
+      try {
+        const payload = verifyJwt(token);
+        const user = await auth.getUserProfile(payload.sub);
+        return successResponse(user);
+      } catch (error) {
+        if (error instanceof UserNotFoundError) {
+          return errorResponse(set, 404, error);
+        }
+        return errorResponse(set, 401, new UnauthorizedError('unauthorized'));
+      }
+    })
     .post(
-      "/auth/logout",
+      '/auth/logout',
       async ({ body, set, cookie: { refreshToken } }) => {
         const token = body?.refreshToken || refreshToken?.value;
-        if (typeof token !== "string") {
+        if (typeof token !== 'string') {
           return errorResponse(
             set,
             400,
-            new InvalidRegistrationInputError("refresh token is required")
+            new InvalidRegistrationInputError('refresh token is required')
           );
         }
         await auth.logout(token);
-        refreshToken.set({
-          value: "",
+        refreshToken?.set({
+          value: '',
           httpOnly: true,
           secure: true,
-          sameSite: "lax",
-          path: "/",
+          sameSite: 'lax',
+          path: '/',
           maxAge: 0,
           expires: new Date(0),
         });
@@ -172,46 +174,50 @@ export const authRoutes = (options: AuthRoutesOptions) => {
       }
     )
     .post(
-      "/auth/logout-all",
+      '/auth/logout-all',
       async ({ headers, set, cookie: { refreshToken } }) => {
-        const authHeader = headers["authorization"];
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
-          return errorResponse(set, 401, new UnauthorizedError("missing or invalid authorization header"));
+        const authHeader = headers['authorization'];
+        if (!authHeader || !authHeader.startsWith('Bearer ')) {
+          return errorResponse(
+            set,
+            401,
+            new UnauthorizedError('missing or invalid authorization header')
+          );
         }
         const token = authHeader.substring(7);
         try {
           const payload = verifyJwt(token);
           await auth.logoutAll(payload.sub);
-          refreshToken.set({
-            value: "",
+          refreshToken?.set({
+            value: '',
             httpOnly: true,
             secure: true,
-            sameSite: "lax",
-            path: "/",
+            sameSite: 'lax',
+            path: '/',
             maxAge: 0,
             expires: new Date(0),
           });
           return successResponse({ success: true });
         } catch {
-          return errorResponse(set, 401, new UnauthorizedError("unauthorized"));
+          return errorResponse(set, 401, new UnauthorizedError('unauthorized'));
         }
       }
     )
     .post(
-      "/auth/refresh",
+      '/auth/refresh',
       async ({ body, set, headers, cookie: { refreshToken } }) => {
         try {
           const token = body?.refreshToken || refreshToken?.value;
-          if (!token || typeof token !== "string") {
+          if (!token || typeof token !== 'string') {
             return errorResponse(
               set,
               401,
-              new UnauthorizedError("refresh token is required")
+              new UnauthorizedError('refresh token is required')
             );
           }
 
           const result = await auth.refresh(token);
-          const isMobile = headers["x-client-type"] === "mobile";
+          const isMobile = headers['x-client-type'] === 'mobile';
 
           if (isMobile) {
             return successResponse({
@@ -223,12 +229,12 @@ export const authRoutes = (options: AuthRoutesOptions) => {
               },
             });
           } else {
-            refreshToken.set({
+            refreshToken?.set({
               value: result.tokens.refreshToken,
               httpOnly: true,
               secure: true,
-              path: "/",
-              sameSite: "lax",
+              path: '/',
+              sameSite: 'lax',
             });
             return successResponse({
               ...result.user,

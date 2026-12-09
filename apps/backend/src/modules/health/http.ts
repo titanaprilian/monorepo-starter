@@ -1,5 +1,5 @@
-import type { DbClient } from "@repo/db";
-import { createHealthRoutesInternal } from "./internal/health-http";
+import type { DbClient } from '@repo/db';
+import { createHealthRoutesInternal } from './internal/health-http';
 
 export interface HealthRoutesOptions {
   db: DbClient;

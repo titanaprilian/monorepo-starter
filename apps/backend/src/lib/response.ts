@@ -7,16 +7,14 @@ export function successResponse<T>(data: T): { data: T } {
 }
 
 const errorCodeFromClassName = (className: string): string => {
-  const withoutSuffix = className.endsWith("Error")
-    ? className.slice(0, -"Error".length)
+  const withoutSuffix = className.endsWith('Error')
+    ? className.slice(0, -'Error'.length)
     : className;
-  return withoutSuffix
-    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
-    .toUpperCase();
+  return withoutSuffix.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase();
 };
 
 const deriveErrorCode = (error: Error): string => {
-  const className = error.constructor?.name || error.name || "Error";
+  const className = error.constructor?.name || error.name || 'Error';
   return errorCodeFromClassName(className);
 };
 

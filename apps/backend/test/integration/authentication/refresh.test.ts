@@ -1,27 +1,27 @@
-import { describe, expect, it, beforeAll } from "vitest";
-import { eq } from "drizzle-orm";
-import { refreshTokens } from "@repo/db";
-import { buildApp, request } from "../../utils/app";
-import { authHeaders, registerUser, loginUser } from "../../utils/auth";
-import { db } from "../../utils/db";
-import type { App } from "../../utils/app";
+import { describe, expect, it, beforeAll } from 'vitest';
+import { eq } from 'drizzle-orm';
+import { refreshTokens } from '@repo/db';
+import { buildApp, request } from '../../utils/app';
+import { authHeaders, registerUser, loginUser } from '../../utils/auth';
+import { db } from '../../utils/db';
+import type { App } from '../../utils/app';
 
-describe("POST /auth/refresh", () => {
+describe('POST /auth/refresh', () => {
   let app: App;
 
   beforeAll(async () => {
     app = await buildApp();
   });
 
-  it("web refresh returns 200, rotates the refresh token in an httpOnly cookie, omits it from the body, and revokes the old token", async () => {
+  it('web refresh returns 200, rotates the refresh token in an httpOnly cookie, omits it from the body, and revokes the old token', async () => {
     const registered = await registerUser(app, {
-      email: "web-refresh@example.com",
-      clientType: "web",
+      email: 'web-refresh@example.com',
+      clientType: 'web',
     });
 
     const response = await request(app, {
-      method: "POST",
-      path: "/auth/refresh",
+      method: 'POST',
+      path: '/auth/refresh',
       cookies: { refreshToken: registered.refreshToken },
     });
 
@@ -38,7 +38,7 @@ describe("POST /auth/refresh", () => {
 
     const setCookies = response.headers.getSetCookie?.() ?? [];
     const refreshCookie = setCookies.find((cookie) =>
-      cookie.startsWith("refreshToken=")
+      cookie.startsWith('refreshToken=')
     );
     expect(refreshCookie).toBeDefined();
     expect(refreshCookie).toMatch(/HttpOnly/i);
@@ -54,16 +54,16 @@ describe("POST /auth/refresh", () => {
     expect(tokens.some((token) => !token.revoked)).toBe(true);
   });
 
-  it("mobile refresh returns 200, includes both tokens in the body, sets no cookie, and revokes the old token", async () => {
+  it('mobile refresh returns 200, includes both tokens in the body, sets no cookie, and revokes the old token', async () => {
     const registered = await registerUser(app, {
-      email: "mobile-refresh@example.com",
-      clientType: "mobile",
+      email: 'mobile-refresh@example.com',
+      clientType: 'mobile',
     });
 
     const response = await request(app, {
-      method: "POST",
-      path: "/auth/refresh",
-      headers: { "x-client-type": "mobile" },
+      method: 'POST',
+      path: '/auth/refresh',
+      headers: { 'x-client-type': 'mobile' },
       body: { refreshToken: registered.refreshToken },
     });
 
@@ -89,19 +89,19 @@ describe("POST /auth/refresh", () => {
     expect(tokens.some((token) => !token.revoked)).toBe(true);
   });
 
-  it("body refreshToken takes precedence over the cookie refreshToken", async () => {
+  it('body refreshToken takes precedence over the cookie refreshToken', async () => {
     const firstSession = await registerUser(app, {
-      email: "body-precedence@example.com",
-      clientType: "web",
+      email: 'body-precedence@example.com',
+      clientType: 'web',
     });
     const secondSession = await loginUser(app, {
       email: firstSession.user.email,
-      password: "password123",
+      password: 'password123',
     });
 
     const response = await request(app, {
-      method: "POST",
-      path: "/auth/refresh",
+      method: 'POST',
+      path: '/auth/refresh',
       body: { refreshToken: firstSession.refreshToken },
       cookies: { refreshToken: secondSession.refreshToken },
     });
@@ -126,43 +126,43 @@ describe("POST /auth/refresh", () => {
     expect(responseBody.data.tokens.refreshToken).toBeUndefined();
   });
 
-  it("no token returns 401 with UNAUTHORIZED", async () => {
+  it('no token returns 401 with UNAUTHORIZED', async () => {
     const response = await request(app, {
-      method: "POST",
-      path: "/auth/refresh",
+      method: 'POST',
+      path: '/auth/refresh',
     });
 
     expect(response.status).toBe(401);
 
     const body = response.body as { error: { code: string; message: string } };
-    expect(body.error.code).toBe("UNAUTHORIZED");
-    expect(body.error.message).toBe("refresh token is required");
+    expect(body.error.code).toBe('UNAUTHORIZED');
+    expect(body.error.message).toBe('refresh token is required');
   });
 
-  it("unknown token returns 401 with UNAUTHORIZED", async () => {
+  it('unknown token returns 401 with UNAUTHORIZED', async () => {
     const response = await request(app, {
-      method: "POST",
-      path: "/auth/refresh",
-      body: { refreshToken: "not-a-real-token" },
+      method: 'POST',
+      path: '/auth/refresh',
+      body: { refreshToken: 'not-a-real-token' },
     });
 
     expect(response.status).toBe(401);
 
     const body = response.body as { error: { code: string; message: string } };
-    expect(body.error.code).toBe("UNAUTHORIZED");
-    expect(body.error.message).toBe("invalid or expired refresh token");
+    expect(body.error.code).toBe('UNAUTHORIZED');
+    expect(body.error.message).toBe('invalid or expired refresh token');
   });
 
-  it("reuse detection revokes all tokens for the user and returns 401", async () => {
+  it('reuse detection revokes all tokens for the user and returns 401', async () => {
     const registered = await registerUser(app, {
-      email: "reuse-detection@example.com",
-      clientType: "mobile",
+      email: 'reuse-detection@example.com',
+      clientType: 'mobile',
     });
 
     const firstRefresh = await request(app, {
-      method: "POST",
-      path: "/auth/refresh",
-      headers: { "x-client-type": "mobile" },
+      method: 'POST',
+      path: '/auth/refresh',
+      headers: { 'x-client-type': 'mobile' },
       body: { refreshToken: registered.refreshToken },
     });
 
@@ -174,61 +174,61 @@ describe("POST /auth/refresh", () => {
     const newToken = firstRefreshBody.data.tokens.refreshToken;
 
     const reuseAttempt = await request(app, {
-      method: "POST",
-      path: "/auth/refresh",
-      headers: { "x-client-type": "mobile" },
+      method: 'POST',
+      path: '/auth/refresh',
+      headers: { 'x-client-type': 'mobile' },
       body: { refreshToken: registered.refreshToken },
     });
 
     expect(reuseAttempt.status).toBe(401);
 
     const reuseBody = reuseAttempt.body as { error: { code: string } };
-    expect(reuseBody.error.code).toBe("UNAUTHORIZED");
+    expect(reuseBody.error.code).toBe('UNAUTHORIZED');
 
     const newTokenAttempt = await request(app, {
-      method: "POST",
-      path: "/auth/refresh",
-      headers: { "x-client-type": "mobile" },
+      method: 'POST',
+      path: '/auth/refresh',
+      headers: { 'x-client-type': 'mobile' },
       body: { refreshToken: newToken },
     });
 
     expect(newTokenAttempt.status).toBe(401);
 
     const newTokenBody = newTokenAttempt.body as { error: { code: string } };
-    expect(newTokenBody.error.code).toBe("UNAUTHORIZED");
+    expect(newTokenBody.error.code).toBe('UNAUTHORIZED');
   });
 
-  it("token created before logout-all is invalidated by sessionsValidAfter and returns 401", async () => {
+  it('token created before logout-all is invalidated by sessionsValidAfter and returns 401', async () => {
     const registered = await registerUser(app, {
-      email: "logout-all-invalidation@example.com",
-      clientType: "mobile",
+      email: 'logout-all-invalidation@example.com',
+      clientType: 'mobile',
     });
 
     const logoutAllResponse = await request(app, {
-      method: "POST",
-      path: "/auth/logout-all",
+      method: 'POST',
+      path: '/auth/logout-all',
       headers: authHeaders(registered.accessToken),
     });
 
     expect(logoutAllResponse.status).toBe(200);
 
     const response = await request(app, {
-      method: "POST",
-      path: "/auth/refresh",
-      headers: { "x-client-type": "mobile" },
+      method: 'POST',
+      path: '/auth/refresh',
+      headers: { 'x-client-type': 'mobile' },
       body: { refreshToken: registered.refreshToken },
     });
 
     expect(response.status).toBe(401);
 
     const body = response.body as { error: { code: string } };
-    expect(body.error.code).toBe("UNAUTHORIZED");
+    expect(body.error.code).toBe('UNAUTHORIZED');
   });
 
-  it("expired token returns 401 with UNAUTHORIZED", async () => {
+  it('expired token returns 401 with UNAUTHORIZED', async () => {
     const registered = await registerUser(app, {
-      email: "expired-refresh@example.com",
-      clientType: "mobile",
+      email: 'expired-refresh@example.com',
+      clientType: 'mobile',
     });
 
     const [tokenRecord] = await db
@@ -236,22 +236,24 @@ describe("POST /auth/refresh", () => {
       .from(refreshTokens)
       .where(eq(refreshTokens.userId, registered.user.id));
 
+    if (!tokenRecord) throw new Error('expected tokenRecord');
+
     await db
       .update(refreshTokens)
       .set({ expiresAt: new Date(Date.now() - 60_000) })
       .where(eq(refreshTokens.id, tokenRecord.id));
 
     const response = await request(app, {
-      method: "POST",
-      path: "/auth/refresh",
-      headers: { "x-client-type": "mobile" },
+      method: 'POST',
+      path: '/auth/refresh',
+      headers: { 'x-client-type': 'mobile' },
       body: { refreshToken: registered.refreshToken },
     });
 
     expect(response.status).toBe(401);
 
     const body = response.body as { error: { code: string; message: string } };
-    expect(body.error.code).toBe("UNAUTHORIZED");
-    expect(body.error.message).toBe("invalid or expired refresh token");
+    expect(body.error.code).toBe('UNAUTHORIZED');
+    expect(body.error.message).toBe('invalid or expired refresh token');
   });
 });

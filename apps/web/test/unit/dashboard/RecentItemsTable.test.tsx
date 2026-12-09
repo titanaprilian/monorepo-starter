@@ -50,19 +50,23 @@ describe('RecentItemsTable component', () => {
 
     const actionButtons = screen.getAllByRole('button', { name: 'Actions' });
     expect(actionButtons.length).toBeGreaterThanOrEqual(4);
+    const [firstButton, secondButton] = actionButtons;
+    if (!firstButton || !secondButton) {
+      throw new Error('expected at least two action buttons');
+    }
 
     // Click first row's action button
-    await user.click(actionButtons[0]);
+    await user.click(firstButton);
     expect(screen.getByText('Edit')).toBeInTheDocument();
     expect(screen.getByText('Duplicate')).toBeInTheDocument();
     expect(screen.getByText('Delete')).toBeInTheDocument();
 
     // Click second row's action button -> should close first row's and open second row's
-    await user.click(actionButtons[1]);
+    await user.click(secondButton);
     expect(screen.getAllByText('Edit').length).toBe(1);
 
     // Click second row's action button again -> should toggle off / close
-    await user.click(actionButtons[1]);
+    await user.click(secondButton);
     expect(screen.queryByText('Edit')).not.toBeInTheDocument();
   });
 

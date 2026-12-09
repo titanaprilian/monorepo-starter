@@ -16,7 +16,7 @@ async function expectDashboardVisible(page: Page) {
 }
 
 async function openProfile(page: Page) {
-  await page.locator('a[href="/profile"]:visible').click();
+  await page.getByRole('link', { name: 'Account & Sessions' }).click();
   await expect(page).toHaveURL('/profile');
 }
 

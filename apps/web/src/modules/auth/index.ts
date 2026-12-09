@@ -1,6 +1,7 @@
 import { useAuthStore } from './internal/store';
 import { LoginView } from './internal/components/LoginView';
-import { RegisterForm } from './internal/components/RegisterForm';
+import { RegisterView } from './internal/components/RegisterView';
+import { LogoutButton } from './internal/components/LogoutButton';
 
 export const useAuth = () => {
   const user = useAuthStore((state) => state.user);
@@ -34,6 +35,4 @@ export const ensureAuth = async (): Promise<boolean> => {
   return useAuthStore.getState().isAuthenticated;
 };
 
-import { LogoutButton } from './internal/components/LogoutButton';
-
-export { LoginView, RegisterForm, LogoutButton };
+export { LoginView, RegisterView, LogoutButton };

@@ -3,33 +3,41 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark light;
-  --bg: #f4f4f5;
-  --panel: #fafafa;
+  color-scheme: light;
+  --bg: #f6f4ee;
+  --sidebar: #ece8de;
   --card: #ffffff;
-  --border: #d4d4d8;
-  --muted: #71717a;
-  --fg: #18181b;
-  --sidebar: #ffffff;
-  --primary: #4f46e5;
+  --panel: #faf8f4;
+  --border: #d5cfc1;
+  --muted: #5c564a;
+  --fg: #1c1a17;
+  --primary: #1e40af;
   --primary-fg: #ffffff;
-  --hover: #f4f4f5;
-  --active: #eef2ff;
+  --hover: #e5e0d4;
+  --active: #e5e0d4;
+  --success: #15803d;
+  --warning: #b45309;
+  --error: #b91c1c;
+  --info: #1e40af;
 }
 
 .dark {
   color-scheme: dark;
-  --bg: #101012;
-  --panel: #0a0a0b;
-  --card: #18181b;
-  --border: #3f3f46;
-  --muted: #a1a1aa;
-  --fg: #fafafa;
-  --sidebar: #0a0a0b;
-  --primary: #818cf8;
-  --primary-fg: #0a0a0b;
-  --hover: #232327;
-  --active: #232327;
+  --bg: #151412;
+  --sidebar: #1c1a17;
+  --card: #1f1d1a;
+  --panel: #25221e;
+  --border: #332f28;
+  --muted: #b3ab9c;
+  --fg: #f5f2ea;
+  --primary: #60a5fa;
+  --primary-fg: #151412;
+  --hover: #2a2722;
+  --active: #2a2722;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --error: #f87171;
+  --info: #60a5fa;
 }
 
 html,
@@ -41,7 +49,7 @@ body,
 body {
   margin: 0;
   font-family:
-    Inter,
+    'Public Sans',
     ui-sans-serif,
     system-ui,
     -apple-system,
@@ -50,10 +58,50 @@ body {
     sans-serif;
   background-color: var(--bg);
   color: var(--fg);
+  caret-color: var(--primary);
+}
+
+::selection {
+  background-color: var(--primary);
+  color: var(--primary-fg);
+}
+
+* {
+  scrollbar-color: var(--border) transparent;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 4px;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .mono {
-  font-family: 'JetBrains Mono', monospace;
+  font-family:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .bg-card {
@@ -61,6 +109,9 @@ body {
 }
 .bg-panel {
   background: var(--panel);
+}
+.bg-sidebar {
+  background: var(--sidebar);
 }
 .border-c {
   border-color: var(--border);
@@ -86,11 +137,4 @@ body {
 .active-bg {
   background: var(--active);
   color: var(--primary);
-  border-left: 2px solid var(--primary);
-}
-.grid-pattern {
-  background-image:
-    linear-gradient(var(--border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--border) 1px, transparent 1px);
-  background-size: 32px 32px;
 }

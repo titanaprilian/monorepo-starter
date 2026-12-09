@@ -1,12 +1,13 @@
-import { renderWithProviders, screen } from '../../utils';
+import { renderWithProviders, screen, waitFor } from '../../utils';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { ProfileView } from '@/modules/profile';
 
 const mockUseAuth = vi.fn();
 const mockLogout = vi.fn().mockResolvedValue(undefined);
+const mockNavigate = vi.fn();
 
 vi.mock('@tanstack/react-router', () => ({
-  useNavigate: () => vi.fn(),
+  useNavigate: () => mockNavigate,
 }));
 
 vi.mock('@/modules/auth', () => ({
@@ -39,11 +40,15 @@ describe('ProfileView component', () => {
     });
   });
 
-  it('renders user basic info (Name, Email, Account Creation Date)', () => {
+  it('renders Account & Sessions header and user basic info without CLI comment copy', () => {
     renderWithProviders(<ProfileView />);
 
-    expect(screen.getByText('Profile')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Account & Sessions' })
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/\/\//)).not.toBeInTheDocument();
     expect(screen.getByText('Account Details')).toBeInTheDocument();
+    expect(screen.getByText('Active Session')).toBeInTheDocument();
     expect(screen.getByText('Test User')).toBeInTheDocument();
     expect(screen.getByText('test@example.com')).toBeInTheDocument();
     expect(screen.getByText(/January 1, 2025/i)).toBeInTheDocument();
@@ -81,17 +86,13 @@ describe('ProfileView component', () => {
     expect(mockLogout).toHaveBeenCalledTimes(1);
   });
 
-  it('renders "Logout All Devices" button', () => {
-    renderWithProviders(<ProfileView />);
-
-    const logoutAllButton = screen.getByRole('button', {
-      name: /logout all devices/i,
-    });
-    expect(logoutAllButton).toBeInTheDocument();
-  });
-
-  it('opens confirmation dialog on clicking "Logout All Devices" and calls logoutAll when confirmed', async () => {
-    const logoutAllSpy = vi.fn().mockResolvedValue(undefined);
+  it('opens confirmation dialog on clicking "Revoke all sessions", disables controls while in flight, and navigates on completion', async () => {
+    let resolveRevoke!: () => void;
+    const logoutAllSpy = vi.fn().mockReturnValue(
+      new Promise<void>((resolve) => {
+        resolveRevoke = resolve;
+      })
+    );
     mockUseAuth.mockReturnValue({
       user: {
         id: '1',
@@ -111,21 +112,31 @@ describe('ProfileView component', () => {
 
     const { user } = renderWithProviders(<ProfileView />);
 
-    const logoutAllButton = screen.getByRole('button', {
-      name: /logout all devices/i,
+    const triggerButton = screen.getByRole('button', {
+      name: /revoke all sessions/i,
     });
-    await user.click(logoutAllButton);
+    await user.click(triggerButton);
 
     expect(
-      screen.getByRole('heading', { name: /logout all devices/i })
+      screen.getByRole('heading', { name: /revoke all sessions/i })
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/are you sure you want to log out of all devices/i)
-    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^continue$/i })).toBeNull();
 
-    const continueButton = screen.getByRole('button', { name: /continue/i });
-    await user.click(continueButton);
+    const confirmButton = screen.getByRole('button', {
+      name: /^revoke all sessions$/i,
+    });
+    await user.click(confirmButton);
 
     expect(logoutAllSpy).toHaveBeenCalledTimes(1);
+
+    const revokingButton = screen.getByRole('button', { name: /revoking/i });
+    expect(revokingButton).toBeDisabled();
+    expect(screen.getByRole('button', { name: /cancel/i })).toBeDisabled();
+
+    resolveRevoke();
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith({ to: '/login' });
+    });
   });
 });

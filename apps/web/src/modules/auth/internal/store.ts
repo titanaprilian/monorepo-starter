@@ -18,6 +18,28 @@ export interface AuthState {
   logoutAll: () => Promise<void>;
 }
 
+function extractErrorMessage(errValue: unknown, fallback: string): string {
+  if (typeof errValue === 'string') {
+    return errValue;
+  }
+  if (typeof errValue !== 'object' || errValue === null) {
+    return fallback;
+  }
+  if (
+    'error' in errValue &&
+    typeof errValue.error === 'object' &&
+    errValue.error !== null &&
+    'message' in errValue.error &&
+    typeof errValue.error.message === 'string'
+  ) {
+    return errValue.error.message;
+  }
+  if ('message' in errValue && typeof errValue.message === 'string') {
+    return errValue.message;
+  }
+  return fallback;
+}
+
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   isAuthenticated: false,
@@ -30,7 +52,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       const res = await api.auth.me.get();
 
       if (res.data && 'data' in res.data && res.data.data) {
-        const rawUser = res.data.data as User;
+        const rawUser = res.data.data;
         const user: User = {
           ...rawUser,
           createdAt: new Date(rawUser.createdAt),
@@ -68,7 +90,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 
       if (res.data && 'data' in res.data && res.data.data) {
         const responseData = res.data.data;
-        const rawUser = responseData.user as User;
+        const rawUser = responseData.user;
         const user: User = {
           ...rawUser,
           createdAt: new Date(rawUser.createdAt),
@@ -87,31 +109,10 @@ export const useAuthStore = create<AuthState>((set) => ({
         });
         return true;
       } else {
-        let errorMessage = 'Login failed';
-        if (res.error) {
-          const errValue = res.error.value;
-          if (typeof errValue === 'string') {
-            errorMessage = errValue;
-          } else if (typeof errValue === 'object' && errValue !== null) {
-            const errObj = errValue as Record<string, unknown>;
-            if (
-              errObj.error &&
-              typeof errObj.error === 'object' &&
-              errObj.error !== null &&
-              'message' in errObj.error &&
-              typeof (errObj.error as Record<string, unknown>).message ===
-                'string'
-            ) {
-              errorMessage = (errObj.error as Record<string, unknown>)
-                .message as string;
-            } else if (
-              'message' in errObj &&
-              typeof errObj.message === 'string'
-            ) {
-              errorMessage = errObj.message;
-            }
-          }
-        }
+        const errorMessage = extractErrorMessage(
+          res.error?.value,
+          'Login failed'
+        );
 
         setAccessToken(null);
         set({
@@ -143,7 +144,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 
       if (res.data && 'data' in res.data && res.data.data) {
         const responseData = res.data.data;
-        const rawUser = (responseData.user || responseData) as User;
+        const rawUser = responseData.user;
         const user: User = {
           ...rawUser,
           createdAt: new Date(rawUser.createdAt),
@@ -162,31 +163,10 @@ export const useAuthStore = create<AuthState>((set) => ({
         });
         return true;
       } else {
-        let errorMessage = 'Registration failed';
-        if (res.error) {
-          const errValue = res.error.value;
-          if (typeof errValue === 'string') {
-            errorMessage = errValue;
-          } else if (typeof errValue === 'object' && errValue !== null) {
-            const errObj = errValue as Record<string, unknown>;
-            if (
-              errObj.error &&
-              typeof errObj.error === 'object' &&
-              errObj.error !== null &&
-              'message' in errObj.error &&
-              typeof (errObj.error as Record<string, unknown>).message ===
-                'string'
-            ) {
-              errorMessage = (errObj.error as Record<string, unknown>)
-                .message as string;
-            } else if (
-              'message' in errObj &&
-              typeof errObj.message === 'string'
-            ) {
-              errorMessage = errObj.message;
-            }
-          }
-        }
+        const errorMessage = extractErrorMessage(
+          res.error?.value,
+          'Registration failed'
+        );
 
         setAccessToken(null);
         set({

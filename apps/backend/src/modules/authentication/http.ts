@@ -143,8 +143,7 @@ export const authRoutes = (options: AuthRoutesOptions) => {
     .post(
       "/auth/logout",
       async ({ body, set, cookie: { refreshToken } }) => {
-        const bodyTyped = body as Record<string, unknown> | undefined;
-        const token = bodyTyped?.refreshToken || refreshToken?.value;
+        const token = body?.refreshToken || refreshToken?.value;
         if (typeof token !== "string") {
           return errorResponse(
             set,
@@ -202,8 +201,7 @@ export const authRoutes = (options: AuthRoutesOptions) => {
       "/auth/refresh",
       async ({ body, set, headers, cookie: { refreshToken } }) => {
         try {
-          const bodyTyped = body as Record<string, unknown> | undefined;
-          const token = bodyTyped?.refreshToken || refreshToken?.value;
+          const token = body?.refreshToken || refreshToken?.value;
           if (!token || typeof token !== "string") {
             return errorResponse(
               set,

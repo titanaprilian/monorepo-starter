@@ -16,6 +16,22 @@ export type VerifyCredentialsInput = {
   password: string;
 };
 
+export type RefreshTokenInput = {
+  refreshToken: string;
+};
+
+export type AuthTokens = {
+  accessToken: string;
+  refreshToken: string;
+};
+
+export type AuthResult = {
+  user: User;
+  tokens: AuthTokens;
+  accessToken: string;
+  refreshToken: string;
+};
+
 export class EmailAlreadyRegisteredError extends Error {
   constructor(email: string) {
     super(`email already registered: ${email}`);
@@ -60,10 +76,10 @@ export class UserNotFoundError extends Error {
 
 
 export interface AuthenticationService {
-  register(input: RegisterInput | Record<string, any>): Promise<any>;
-  verifyCredentials(input: VerifyCredentialsInput): Promise<any>;
-  getUserProfile(userId: string): Promise<any>;
-  logout(token: string): Promise<any>;
-  logoutAll(userId: string): Promise<any>;
-  refresh(token: string | { refreshToken: string }): Promise<any>;
+  register(input: RegisterInput): Promise<AuthResult>;
+  verifyCredentials(input: VerifyCredentialsInput): Promise<AuthResult>;
+  getUserProfile(userId: string): Promise<User>;
+  logout(token: string): Promise<void>;
+  logoutAll(userId: string): Promise<void>;
+  refresh(token: string | RefreshTokenInput): Promise<AuthResult>;
 }

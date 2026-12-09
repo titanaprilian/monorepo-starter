@@ -11,7 +11,7 @@ export interface ShellProps {
 
 export function Shell({ children }: ShellProps) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const { sidebarCollapsed, toggleSidebar, toggleTheme } = useUIStore();
+  const { theme, sidebarCollapsed, toggleSidebar, toggleTheme } = useUIStore();
   const { user } = useAuth();
 
   return (
@@ -28,15 +28,13 @@ export function Shell({ children }: ShellProps) {
         user={user}
       />
 
-      {/* Main Container */}
       <div className="flex-1 flex flex-col min-w-0">
         <TopBar
           onOpenMobile={() => setIsMobileOpen(true)}
+          theme={theme}
           onToggleTheme={toggleTheme}
-          userEmail={user?.email}
         />
 
-        {/* Content area */}
         <main className="flex-1 overflow-y-auto p-4 md:p-5">{children}</main>
       </div>
     </div>

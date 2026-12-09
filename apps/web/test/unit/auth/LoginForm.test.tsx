@@ -73,18 +73,14 @@ describe('LoginForm component', () => {
     expect(passwordInput).toHaveAttribute('autocomplete', 'current-password');
     expect(passwordInput).toHaveAttribute('aria-invalid', 'false');
 
-    expect(
-      screen.getByRole('button', { name: 'Sign in' })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(screen.queryByText(/forgot\?/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/\$ auth login/i)).not.toBeInTheDocument();
 
     const registerLink = screen.getByRole('link', { name: /create account/i });
     expect(registerLink).toHaveAttribute('href', '/register');
-    expect(
-      document.querySelectorAll('a[href="#"]').length
-    ).toBe(0);
+    expect(document.querySelectorAll('a[href="#"]').length).toBe(0);
   });
 
   it('links inline validation errors with aria-invalid and aria-describedby', async () => {
@@ -101,10 +97,7 @@ describe('LoginForm component', () => {
     expect(emailInput).toHaveAttribute('aria-invalid', 'true');
     expect(emailInput).toHaveAttribute('aria-describedby', emailError.id);
     expect(passwordInput).toHaveAttribute('aria-invalid', 'true');
-    expect(passwordInput).toHaveAttribute(
-      'aria-describedby',
-      passwordError.id
-    );
+    expect(passwordInput).toHaveAttribute('aria-describedby', passwordError.id);
   });
 
   it('submits credentials and preserves entered values on auth error', async () => {

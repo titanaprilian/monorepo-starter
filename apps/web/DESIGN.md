@@ -9,7 +9,7 @@ Design system reference for the monorepo UI template. This document is the sourc
 - **Styling**: Tailwind CSS (utility classes) + CSS custom properties for theme values. No CSS-in-JS.
 - **Components**: unstyled/copy-paste headless architecture (shadcn/ui pattern). Components live in the app, not in a black-box package — agents should expect to read and edit component source directly.
 - **Fonts**: `Inter` (UI text), `JetBrains Mono` (data, labels, code-adjacent content).
-- **Icons**: inline SVG, `stroke-width="2"`, `stroke="currentColor"`, no icon font.
+- **Icons**: `lucide-react` (`strokeWidth={2}`), no icon font.
 
 ---
 

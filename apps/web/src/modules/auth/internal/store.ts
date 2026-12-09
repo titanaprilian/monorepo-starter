@@ -40,6 +40,77 @@ function extractErrorMessage(errValue: unknown, fallback: string): string {
   return fallback;
 }
 
+interface AuthApiResponse {
+  data?:
+    | {
+        data?: {
+          user: {
+            id: string;
+            name?: string;
+            email: string;
+            createdAt: string | Date;
+          };
+          tokens?: { accessToken?: string };
+        };
+      }
+    | { error: { code: string; message: string } }
+    | null;
+  error?: { value?: unknown } | null;
+}
+
+async function runAuthRequest(
+  set: (partial: Partial<AuthState>) => void,
+  request: () => Promise<AuthApiResponse>,
+  fallbackError: string
+): Promise<boolean> {
+  set({ isLoading: true, error: null });
+  try {
+    const res = await request();
+    const responseData =
+      res.data && 'data' in res.data ? res.data.data : undefined;
+
+    if (responseData) {
+      const rawUser = responseData.user;
+      const user: User = {
+        ...rawUser,
+        createdAt: new Date(rawUser.createdAt),
+      };
+      const accessToken = responseData.tokens?.accessToken;
+      if (accessToken) {
+        setAccessToken(accessToken);
+      }
+      set({
+        user,
+        isAuthenticated: true,
+        isLoading: false,
+        error: null,
+      });
+      return true;
+    }
+
+    const errorMessage = extractErrorMessage(res.error?.value, fallbackError);
+    setAccessToken(null);
+    set({
+      user: null,
+      isAuthenticated: false,
+      isLoading: false,
+      error: errorMessage,
+    });
+    return false;
+  } catch (err: unknown) {
+    const errorMessage =
+      err instanceof Error ? err.message : 'An unexpected error occurred';
+    setAccessToken(null);
+    set({
+      user: null,
+      isAuthenticated: false,
+      isLoading: false,
+      error: errorMessage,
+    });
+    return false;
+  }
+}
+
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   isAuthenticated: false,
@@ -83,113 +154,15 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  login: async (credentials: VerifyCredentialsInput) => {
-    set({ isLoading: true, error: null });
-    try {
-      const res = await api.auth.login.post(credentials);
+  login: (credentials: VerifyCredentialsInput) =>
+    runAuthRequest(set, () => api.auth.login.post(credentials), 'Login failed'),
 
-      if (res.data && 'data' in res.data && res.data.data) {
-        const responseData = res.data.data;
-        const rawUser = responseData.user;
-        const user: User = {
-          ...rawUser,
-          createdAt: new Date(rawUser.createdAt),
-        };
-        const accessToken = responseData.tokens?.accessToken;
-
-        if (accessToken) {
-          setAccessToken(accessToken);
-        }
-
-        set({
-          user,
-          isAuthenticated: true,
-          isLoading: false,
-          error: null,
-        });
-        return true;
-      } else {
-        const errorMessage = extractErrorMessage(
-          res.error?.value,
-          'Login failed'
-        );
-
-        setAccessToken(null);
-        set({
-          user: null,
-          isAuthenticated: false,
-          isLoading: false,
-          error: errorMessage,
-        });
-        return false;
-      }
-    } catch (err: unknown) {
-      const errorMessage =
-        err instanceof Error ? err.message : 'An unexpected error occurred';
-      setAccessToken(null);
-      set({
-        user: null,
-        isAuthenticated: false,
-        isLoading: false,
-        error: errorMessage,
-      });
-      return false;
-    }
-  },
-
-  register: async (credentials: RegisterInput) => {
-    set({ isLoading: true, error: null });
-    try {
-      const res = await api.auth.register.post(credentials);
-
-      if (res.data && 'data' in res.data && res.data.data) {
-        const responseData = res.data.data;
-        const rawUser = responseData.user;
-        const user: User = {
-          ...rawUser,
-          createdAt: new Date(rawUser.createdAt),
-        };
-        const accessToken = responseData.tokens?.accessToken;
-
-        if (accessToken) {
-          setAccessToken(accessToken);
-        }
-
-        set({
-          user,
-          isAuthenticated: true,
-          isLoading: false,
-          error: null,
-        });
-        return true;
-      } else {
-        const errorMessage = extractErrorMessage(
-          res.error?.value,
-          'Registration failed'
-        );
-
-        setAccessToken(null);
-        set({
-          user: null,
-          isAuthenticated: false,
-          isLoading: false,
-          error: errorMessage,
-        });
-        return false;
-      }
-    } catch (err: unknown) {
-      const errorMessage =
-        err instanceof Error ? err.message : 'An unexpected error occurred';
-      setAccessToken(null);
-      set({
-        user: null,
-        isAuthenticated: false,
-        isLoading: false,
-        error: errorMessage,
-      });
-      return false;
-    }
-  },
+  register: (credentials: RegisterInput) =>
+    runAuthRequest(
+      set,
+      () => api.auth.register.post(credentials),
+      'Registration failed'
+    ),
 
   logout: async () => {
     try {

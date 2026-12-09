@@ -56,6 +56,28 @@ Tests use a conventional folder-based structure with Vitest as the test runner v
 
 ---
 
+## Structural Quality Gate (L4)
+
+All workspaces are gated by an L4 regression-aware structural quality gate (`@repo/quality-gate`) covering:
+
+- **Cyclomatic complexity**: ESLint `complexity` rule (`max: 15`) configured in `@repo/config-eslint`.
+- **Code duplication**: `jscpd` (`min-tokens: 50`, `min-lines: 5`, `0%` new clones; ignoring `dist/`, `.tanstack/`, `routeTree.gen.ts`, `packages/db/drizzle/`, and test files).
+- **Dead code & unused exports/dependencies**: strict `knip` across all workspaces, Elysia/Vite entrypoints, and Vitest configs.
+
+**Commands (identical locally and in CI):**
+
+- `bun run quality:report` — Run all three checks and print structured findings (`--json` for JSON output).
+- `bun run quality:check` — Fail with exit code `1` on any new/worsened finding or invalid baseline entry; automatically prunes resolved entries from `.quality-baseline.json`; emits GitHub Actions `::error` annotations for changed files since merge-base when `CI=true`.
+- `bun run quality:baseline -- --reason "<why>" --reviewed-by "<reviewer>"` — Record approved legacy debt in `.quality-baseline.json` (also accepts `QUALITY_BASELINE_REASON` and `QUALITY_BASELINE_REVIEWED_BY` env vars).
+
+**Baseline Governance Rules:**
+
+- `.quality-baseline.json` starts empty (`[]`). Prefer fixing findings rather than baselining new code.
+- Every entry in `.quality-baseline.json` **must** have non-empty `reason` and `reviewed_by` metadata; `quality:check` fails if either is missing.
+- Stale entries whose findings are resolved are automatically pruned when `quality:check` or `quality:baseline` runs.
+
+---
+
 ## Platform Mappings
 
 The Deep Modules architecture maps onto each framework in the monorepo as follows. Consult the application-specific `AGENTS.md` (if present) for authoritative details within that application.

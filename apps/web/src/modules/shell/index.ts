@@ -1,1 +1,1 @@
-export { Shell, type ShellProps } from './internal/Shell';
+export { Shell } from './internal/Shell';

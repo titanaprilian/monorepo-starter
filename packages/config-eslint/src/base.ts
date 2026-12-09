@@ -40,6 +40,7 @@ export function createBaseConfig(options: ConfigOptions = {}): Linter.Config[] {
     },
     {
       rules: {
+        complexity: ['error', 15],
         '@typescript-eslint/no-unused-vars': [
           'warn',
           { argsIgnorePattern: '^_' },

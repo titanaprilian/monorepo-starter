@@ -43,3 +43,6 @@ jobs:
 
       - name: Run CI pipeline
         run: bun x turbo run typecheck lint format:check test test:integration build --continue
+
+      - name: Run L4 quality gate
+        run: bun run quality:check

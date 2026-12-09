@@ -1,20 +1,19 @@
-import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate } from '@tanstack/react-router';
 import { useAuthStore } from '../store';
 import { registerSchema, type RegisterSchema } from '../schema';
+import { AuthErrorAlert, useAuthFormState } from './AuthFormShared';
 
 export interface RegisterFormProps {
   onSuccess?: () => void;
 }
 
 export function RegisterForm({ onSuccess }: RegisterFormProps) {
-  const navigate = useNavigate();
   const registerAuth = useAuthStore((state) => state.register);
-  const authError = useAuthStore((state) => state.error);
-  const isLoadingState = useAuthStore((state) => state.isLoading);
-  const [localError, setLocalError] = React.useState<string | null>(null);
+  const { displayError, isLoadingState, submit } = useAuthFormState(
+    registerAuth,
+    onSuccess
+  );
 
   const {
     register,
@@ -29,19 +28,6 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
     },
   });
 
-  const onSubmit = async (values: RegisterSchema) => {
-    setLocalError(null);
-    const success = await registerAuth(values);
-    if (success) {
-      if (onSuccess) {
-        onSuccess();
-      } else {
-        navigate({ to: '/' });
-      }
-    }
-  };
-
-  const displayError = localError || authError;
   const isPending = isSubmitting || isLoadingState;
 
   return (
@@ -53,16 +39,9 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
         </p>
       </div>
 
-      {displayError && (
-        <div
-          role="alert"
-          className="mb-4 rounded border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-400"
-        >
-          {displayError}
-        </div>
-      )}
+      <AuthErrorAlert message={displayError} />
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
         <div>
           <label
             htmlFor="name"

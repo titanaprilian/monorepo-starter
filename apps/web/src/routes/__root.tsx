@@ -1,5 +1,5 @@
 import { createRootRoute, Outlet, redirect } from '@tanstack/react-router';
-import { useAuth, useAuthStore } from '@/modules/auth';
+import { ensureAuth, useAuth } from '@/modules/auth';
 import { Shell } from '@/modules/shell';
 import { Toaster } from '@/components/ui/sonner';
 
@@ -8,21 +8,15 @@ export const Route = createRootRoute({
     const isPublicRoute =
       location.pathname === '/login' || location.pathname === '/register';
 
-    const store = useAuthStore.getState();
+    const isAuthenticated = await ensureAuth();
 
-    if (!store.isAuthenticated && !store.user) {
-      await store.checkAuth();
-    }
-
-    const updatedIsAuthenticated = useAuthStore.getState().isAuthenticated;
-
-    if (!isPublicRoute && !updatedIsAuthenticated) {
+    if (!isPublicRoute && !isAuthenticated) {
       throw redirect({
         to: '/login',
       });
     }
 
-    if (isPublicRoute && updatedIsAuthenticated) {
+    if (isPublicRoute && isAuthenticated) {
       throw redirect({
         to: '/',
       });

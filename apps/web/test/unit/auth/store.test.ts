@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook } from '../../utils';
 import { setAccessToken, getAccessToken } from '@/lib/api';
-import { useAuthStore, useAuth } from '@/modules/auth';
+import { ensureAuth, useAuth } from '@/modules/auth';
+import { useAuthStore } from '@/modules/auth/internal/store';
 import type { User } from '@repo/contracts';
 
 const mockUser: User = {
@@ -278,5 +279,38 @@ describe('useAuthStore - checkAuth, login, register', () => {
     expect(getAccessToken()).toBe('reg-access-token');
     expect(useAuthStore.getState().isAuthenticated).toBe(true);
     expect(useAuthStore.getState().user?.id).toBe('user-456');
+  });
+
+  it('ensureAuth checks auth when unauthenticated and returns updated auth state', async () => {
+    setAccessToken('valid-access-token');
+    const createdAt = new Date().toISOString();
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          data: {
+            id: 'user-789',
+            email: 'session@example.com',
+            name: 'Session User',
+            createdAt,
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+
+    const isAuthed = await ensureAuth();
+
+    expect(isAuthed).toBe(true);
+    expect(useAuthStore.getState().user?.id).toBe('user-789');
+  });
+
+  it('ensureAuth skips checkAuth when already authenticated', async () => {
+    useAuthStore.setState({ user: mockUser, isAuthenticated: true });
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+    const isAuthed = await ensureAuth();
+
+    expect(isAuthed).toBe(true);
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

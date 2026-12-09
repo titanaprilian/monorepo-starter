@@ -3,6 +3,7 @@ import {
   LoginForm,
   type LoginFormProps,
 } from './internal/components/LoginForm';
+import { LoginView } from './internal/components/LoginView';
 import {
   RegisterForm,
   type RegisterFormProps,
@@ -38,15 +39,23 @@ export const useAuth = () => {
   };
 };
 
+export const ensureAuth = async (): Promise<boolean> => {
+  const state = useAuthStore.getState();
+  if (!state.isAuthenticated && !state.user) {
+    await state.checkAuth();
+  }
+  return useAuthStore.getState().isAuthenticated;
+};
+
 import {
   LogoutButton,
   type LogoutButtonProps,
 } from './internal/components/LogoutButton';
 
 export {
-  useAuthStore,
   LoginForm,
   type LoginFormProps,
+  LoginView,
   RegisterForm,
   type RegisterFormProps,
   LogoutButton,

@@ -1,5 +1,5 @@
-import { beforeEach } from "vitest";
-import { truncateAll } from "./utils/db";
+import { beforeEach } from 'vitest';
+import { truncateAll } from './utils/db';
 
 /**
  * Every integration test starts with a clean database. Truncation runs before
@@ -19,17 +19,17 @@ beforeEach(async () => {
  * polyfill therefore also exposes the other Bun globals Elysia touches so the
  * Elysia instance can be constructed and serve requests under Node.
  */
-if (typeof (globalThis as Record<string, unknown>).Bun === "undefined") {
+if (typeof (globalThis as Record<string, unknown>).Bun === 'undefined') {
   (globalThis as Record<string, unknown>).Bun = {
     env: process.env,
     gc: () => {},
     semver: { satisfies: () => false },
-    version: "test",
-    file: (path: string) => new File([""], path),
+    version: 'test',
+    file: (path: string) => new File([''], path),
     password: {
       hash: async (plaintext: string) => `test$${plaintext}`,
       verify: async (plaintext: string, hash: string) => {
-        const prefix = "test$";
+        const prefix = 'test$';
         if (!hash.startsWith(prefix)) {
           return false;
         }

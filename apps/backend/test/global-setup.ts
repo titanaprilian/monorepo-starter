@@ -1,12 +1,12 @@
-import { migrate } from "drizzle-orm/postgres-js/migrator";
-import postgres from "postgres";
-import { drizzle } from "drizzle-orm/postgres-js";
-import { MIGRATIONS_FOLDER } from "@repo/db";
+import { migrate } from 'drizzle-orm/postgres-js/migrator';
+import postgres from 'postgres';
+import { drizzle } from 'drizzle-orm/postgres-js';
+import { MIGRATIONS_FOLDER } from '@repo/db';
 
 const TEST_DATABASE_URL =
   process.env.DATABASE_URL ??
   process.env.TEST_DATABASE_URL ??
-  "postgres://postgres:root_password@localhost:5432/test_db";
+  'postgres://postgres:root_password@localhost:5432/test_db';
 
 export async function setup() {
   const url = new URL(TEST_DATABASE_URL);
@@ -15,7 +15,8 @@ export async function setup() {
 
   const adminSql = postgres(adminUrl);
   try {
-    const result = await adminSql`SELECT 1 FROM pg_database WHERE datname = ${dbName}`;
+    const result =
+      await adminSql`SELECT 1 FROM pg_database WHERE datname = ${dbName}`;
     if (result.length === 0) {
       await adminSql.unsafe(`CREATE DATABASE "${dbName}"`);
       console.log(`Created database: ${dbName}`);
@@ -29,7 +30,7 @@ export async function setup() {
 
   try {
     await migrate(testDb, { migrationsFolder: MIGRATIONS_FOLDER });
-    console.log("Migrations applied");
+    console.log('Migrations applied');
   } finally {
     await testSql.end();
   }

@@ -1,6 +1,6 @@
-import { createDbClient } from "@repo/db";
-import { createApp } from "./app";
-import { createAuthenticationService } from "./modules/authentication";
+import { createDbClient } from '@repo/db';
+import { createApp } from './app';
+import { createAuthenticationService } from './modules/authentication';
 
 const db = createDbClient(process.env.DATABASE_URL);
 const auth = createAuthenticationService(db);
@@ -13,4 +13,4 @@ console.log(
   `🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`
 );
 
-export type { App } from "./app";
+export type { App } from './app';

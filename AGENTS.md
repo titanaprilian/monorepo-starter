@@ -60,7 +60,7 @@ Tests use a conventional folder-based structure with Vitest as the test runner v
 
 The Deep Modules architecture maps onto each framework in the monorepo as follows. Consult the application-specific `AGENTS.md` (if present) for authoritative details within that application.
 
-| Environment | Public seam | Internal logic | Routing / adapter | Composition root |
-| --- | --- | --- | --- | --- |
-| **Elysia (Backend)** | `src/modules/<feature>/index.ts` | `src/modules/<feature>/internal/` | `src/modules/<feature>/http.ts` (Elysia plugin) | `src/app.ts` (`createApp` factory) |
+| Environment                                   | Public seam                                                     | Internal logic                                                          | Routing / adapter                                | Composition root                                                 |
+| --------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------- |
+| **Elysia (Backend)**                          | `src/modules/<feature>/index.ts`                                | `src/modules/<feature>/internal/`                                       | `src/modules/<feature>/http.ts` (Elysia plugin)  | `src/app.ts` (`createApp` factory)                               |
 | **Vite + React + TanStack Router (Frontend)** | `src/modules/<feature>/index.ts` exporting components and hooks | `src/modules/<feature>/internal/` (UI components, local state, mappers) | `src/routes/*.tsx` (TanStack Router route files) | `src/routes/*.tsx` and `src/router.tsx` (thin composition roots) |

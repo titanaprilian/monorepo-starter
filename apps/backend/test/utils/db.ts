@@ -1,10 +1,10 @@
-import postgres from "postgres";
-import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from 'postgres';
+import { drizzle } from 'drizzle-orm/postgres-js';
 
 const databaseUrl = process.env.DATABASE_URL;
 
 if (!databaseUrl) {
-  throw new Error("DATABASE_URL is not defined");
+  throw new Error('DATABASE_URL is not defined');
 }
 
 /**
@@ -20,5 +20,5 @@ export const db = drizzle(sql);
  * test via the global `beforeEach` registered in `test/setup.ts`.
  */
 export async function truncateAll(): Promise<void> {
-  await sql.unsafe("TRUNCATE TABLE refresh_tokens, users, system CASCADE");
+  await sql.unsafe('TRUNCATE TABLE refresh_tokens, users, system CASCADE');
 }

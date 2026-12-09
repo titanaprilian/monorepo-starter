@@ -1,6 +1,6 @@
-import { randomUUID } from "node:crypto";
-import { eq, sql } from "drizzle-orm";
-import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
+import { randomUUID } from 'node:crypto';
+import { eq, sql } from 'drizzle-orm';
+import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import {
   AccountLockedError,
   EmailAlreadyRegisteredError,
@@ -12,25 +12,28 @@ import {
   type RegisterInput,
   type User,
   type VerifyCredentialsInput,
-} from "@repo/contracts";
-import { users, refreshTokens, type NewUserRow } from "@repo/db";
-import { hashPassword, verifyPassword } from "./password";
-import { signJwt, hashRefreshToken } from "./jwt";
+} from '@repo/contracts';
+import { users, refreshTokens, type NewUserRow } from '@repo/db';
+import { hashPassword, verifyPassword } from './password';
+import { signJwt, hashRefreshToken } from './jwt';
 
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const MIN_PASSWORD_LENGTH = 8;
-const DUMMY_HASH = "$argon2id$v=19$m=65536,t=2,p=1$vgjJbKuHqF+jCFy0qUcSfo1mWkV+Pj9N8Fy4zVKvJik$beNSxuPEQ9GrO5koaX8+cwCT5eRfPcDjZuiLWAqRsL8";
+const DUMMY_HASH =
+  '$argon2id$v=19$m=65536,t=2,p=1$vgjJbKuHqF+jCFy0qUcSfo1mWkV+Pj9N8Fy4zVKvJik$beNSxuPEQ9GrO5koaX8+cwCT5eRfPcDjZuiLWAqRsL8';
 
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
 function validateRegistration(input: RegisterInput): void {
-  if (!input.name || input.name.trim() === "") {
-    throw new InvalidRegistrationInputError("name is required");
+  if (!input.name || input.name.trim() === '') {
+    throw new InvalidRegistrationInputError('name is required');
   }
   if (!EMAIL_PATTERN.test(input.email.trim())) {
-    throw new InvalidRegistrationInputError("email must be a valid email address");
+    throw new InvalidRegistrationInputError(
+      'email must be a valid email address'
+    );
   }
   if (input.password.length < MIN_PASSWORD_LENGTH) {
     throw new InvalidRegistrationInputError(
@@ -39,22 +42,38 @@ function validateRegistration(input: RegisterInput): void {
   }
 }
 
-function toUser(row: { id: string; email: string; name?: string | null; createdAt: Date }): User {
-  return { id: row.id, name: row.name ?? undefined, email: row.email, createdAt: row.createdAt };
+function toUser(row: {
+  id: string;
+  email: string;
+  name?: string | null;
+  createdAt: Date;
+}): User {
+  return {
+    id: row.id,
+    name: row.name ?? undefined,
+    email: row.email,
+    createdAt: row.createdAt,
+  };
 }
 
 export function createAuthenticationServiceInternal<
   THKT extends PgQueryResultHKT,
   TSchema extends Record<string, unknown>,
->(
-  db: PgDatabase<THKT, TSchema>
-): AuthenticationService {
+>(db: PgDatabase<THKT, TSchema>): AuthenticationService {
   return {
-    async register(input: RegisterInput): Promise<{ user: User; tokens: { accessToken: string; refreshToken: string }; accessToken: string; refreshToken: string }> {
+    async register(input: RegisterInput): Promise<{
+      user: User;
+      tokens: { accessToken: string; refreshToken: string };
+      accessToken: string;
+      refreshToken: string;
+    }> {
       validateRegistration(input);
       const email = normalizeEmail(input.email);
 
-      const [existing] = await db.select().from(users).where(eq(users.email, email));
+      const [existing] = await db
+        .select()
+        .from(users)
+        .where(eq(users.email, email));
       if (existing) {
         throw new EmailAlreadyRegisteredError(email);
       }
@@ -69,7 +88,11 @@ export function createAuthenticationServiceInternal<
       };
 
       const user = toUser(row);
-      const accessToken = signJwt({ sub: user.id, email: user.email, name: user.name });
+      const accessToken = signJwt({
+        sub: user.id,
+        email: user.email,
+        name: user.name,
+      });
       const rawRefreshToken = randomUUID();
       const hashedToken = hashRefreshToken(rawRefreshToken);
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -95,13 +118,19 @@ export function createAuthenticationServiceInternal<
         };
       } catch (e: unknown) {
         // Drizzle may wrap the underlying pgLite error
-        const error = e as { cause?: { code?: string; message?: string }; code?: string; message?: string };
+        const error = e as {
+          cause?: { code?: string; message?: string };
+          code?: string;
+          message?: string;
+        };
         const cause = error.cause || error;
-        
+
         if (
-          cause.code === "23505" || 
-          cause.message?.includes("duplicate key value violates unique constraint") || 
-          cause.message?.includes("UNIQUE constraint failed")
+          cause.code === '23505' ||
+          cause.message?.includes(
+            'duplicate key value violates unique constraint'
+          ) ||
+          cause.message?.includes('UNIQUE constraint failed')
         ) {
           throw new EmailAlreadyRegisteredError(email);
         }
@@ -109,7 +138,12 @@ export function createAuthenticationServiceInternal<
       }
     },
 
-    async verifyCredentials(input: VerifyCredentialsInput): Promise<{ user: User; tokens: { accessToken: string; refreshToken: string }; accessToken: string; refreshToken: string }> {
+    async verifyCredentials(input: VerifyCredentialsInput): Promise<{
+      user: User;
+      tokens: { accessToken: string; refreshToken: string };
+      accessToken: string;
+      refreshToken: string;
+    }> {
       const email = normalizeEmail(input.email);
 
       const [row] = await db.select().from(users).where(eq(users.email, email));
@@ -122,7 +156,10 @@ export function createAuthenticationServiceInternal<
         throw new AccountLockedError();
       }
 
-      const passwordMatches = await verifyPassword(input.password, row.passwordHash);
+      const passwordMatches = await verifyPassword(
+        input.password,
+        row.passwordHash
+      );
       if (!passwordMatches) {
         const [updated] = await db
           .update(users)
@@ -132,7 +169,7 @@ export function createAuthenticationServiceInternal<
           .where(eq(users.id, row.id))
           .returning();
 
-        if (updated.failedAttempts >= 5) {
+        if (updated && updated.failedAttempts >= 5) {
           await db
             .update(users)
             .set({
@@ -155,7 +192,11 @@ export function createAuthenticationServiceInternal<
       }
 
       const user = toUser(row);
-      const accessToken = signJwt({ sub: user.id, email: user.email, name: user.name });
+      const accessToken = signJwt({
+        sub: user.id,
+        email: user.email,
+        name: user.name,
+      });
       const rawRefreshToken = randomUUID();
       const hashedToken = hashRefreshToken(rawRefreshToken);
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -221,14 +262,23 @@ export function createAuthenticationServiceInternal<
         .where(eq(users.id, userId));
     },
 
-    async refresh(tokenInput: string | { refreshToken: string }): Promise<{ user: User; tokens: { accessToken: string; refreshToken: string }; accessToken: string; refreshToken: string }> {
+    async refresh(tokenInput: string | { refreshToken: string }): Promise<{
+      user: User;
+      tokens: { accessToken: string; refreshToken: string };
+      accessToken: string;
+      refreshToken: string;
+    }> {
       let token: string;
-      if (typeof tokenInput === "object" && tokenInput !== null && "refreshToken" in tokenInput) {
+      if (
+        typeof tokenInput === 'object' &&
+        tokenInput !== null &&
+        'refreshToken' in tokenInput
+      ) {
         token = tokenInput.refreshToken;
-      } else if (typeof tokenInput === "string") {
+      } else if (typeof tokenInput === 'string') {
         token = tokenInput;
       } else {
-        throw new UnauthorizedError("invalid or expired refresh token");
+        throw new UnauthorizedError('invalid or expired refresh token');
       }
 
       const hashedToken = hashRefreshToken(token);
@@ -239,11 +289,11 @@ export function createAuthenticationServiceInternal<
         .where(eq(refreshTokens.token, hashedToken));
 
       if (!tokenRecord) {
-        throw new UnauthorizedError("invalid or expired refresh token");
+        throw new UnauthorizedError('invalid or expired refresh token');
       }
 
       if (new Date(tokenRecord.expiresAt) < new Date()) {
-        throw new UnauthorizedError("invalid or expired refresh token");
+        throw new UnauthorizedError('invalid or expired refresh token');
       }
 
       const [userRecord] = await db
@@ -252,15 +302,22 @@ export function createAuthenticationServiceInternal<
         .where(eq(users.id, tokenRecord.userId));
 
       if (!userRecord) {
-        throw new UnauthorizedError("user not found");
+        throw new UnauthorizedError('user not found');
       }
 
-      if (userRecord.lockedUntil && new Date(userRecord.lockedUntil) > new Date()) {
-        throw new UnauthorizedError("account is locked");
+      if (
+        userRecord.lockedUntil &&
+        new Date(userRecord.lockedUntil) > new Date()
+      ) {
+        throw new UnauthorizedError('account is locked');
       }
 
-      if (userRecord.sessionsValidAfter && new Date(tokenRecord.createdAt) < new Date(userRecord.sessionsValidAfter)) {
-        throw new UnauthorizedError("invalid or expired refresh token");
+      if (
+        userRecord.sessionsValidAfter &&
+        new Date(tokenRecord.createdAt) <
+          new Date(userRecord.sessionsValidAfter)
+      ) {
+        throw new UnauthorizedError('invalid or expired refresh token');
       }
 
       if (tokenRecord.revoked) {
@@ -272,7 +329,7 @@ export function createAuthenticationServiceInternal<
             revokedAt: sql`COALESCE(${refreshTokens.revokedAt}, NOW())`,
           })
           .where(eq(refreshTokens.userId, tokenRecord.userId));
-        throw new UnauthorizedError("refresh token has been revoked");
+        throw new UnauthorizedError('refresh token has been revoked');
       }
 
       // Mark the current token as revoked
@@ -285,7 +342,11 @@ export function createAuthenticationServiceInternal<
         .where(eq(refreshTokens.id, tokenRecord.id));
 
       const user = toUser(userRecord);
-      const accessToken = signJwt({ sub: user.id, email: user.email, name: user.name });
+      const accessToken = signJwt({
+        sub: user.id,
+        email: user.email,
+        name: user.name,
+      });
       const rawRefreshToken = randomUUID();
       const newHashedToken = hashRefreshToken(rawRefreshToken);
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);

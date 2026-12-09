@@ -5,6 +5,7 @@ This is the Elysia backend service.
 ## Development
 
 To start the development server run:
+
 ```bash
 bun run dev
 ```
@@ -38,11 +39,11 @@ Ensure your client application has a dependency on this backend package (`@repo/
 You can initialize the Eden treaty client and import the types-only `App` type without importing server-side dependencies:
 
 ```typescript
-import { edenTreaty } from "@elysiajs/eden";
-import type { App } from "@repo/backend/client";
+import { edenTreaty } from '@elysiajs/eden';
+import type { App } from '@repo/backend/client';
 
 // Replace with your backend URL
-const client = edenTreaty<App>("http://localhost:3000");
+const client = edenTreaty<App>('http://localhost:3000');
 
 // Example usage:
 // const { data, error } = await client.auth.login.post({ email, password });

@@ -35,45 +35,44 @@ export type AuthResult = {
 export class EmailAlreadyRegisteredError extends Error {
   constructor(email: string) {
     super(`email already registered: ${email}`);
-    this.name = "EmailAlreadyRegisteredError";
+    this.name = 'EmailAlreadyRegisteredError';
   }
 }
 
 export class InvalidRegistrationInputError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = "InvalidRegistrationInputError";
+    this.name = 'InvalidRegistrationInputError';
   }
 }
 
 export class InvalidCredentialsError extends Error {
   constructor() {
-    super("invalid email or password");
-    this.name = "InvalidCredentialsError";
+    super('invalid email or password');
+    this.name = 'InvalidCredentialsError';
   }
 }
 
 export class AccountLockedError extends Error {
   constructor() {
-    super("account is locked");
-    this.name = "AccountLockedError";
+    super('account is locked');
+    this.name = 'AccountLockedError';
   }
 }
 
 export class UnauthorizedError extends Error {
-  constructor(message: string = "unauthorized") {
+  constructor(message: string = 'unauthorized') {
     super(message);
-    this.name = "UnauthorizedError";
+    this.name = 'UnauthorizedError';
   }
 }
 
 export class UserNotFoundError extends Error {
-  constructor(message: string = "user not found") {
+  constructor(message: string = 'user not found') {
     super(message);
-    this.name = "UserNotFoundError";
+    this.name = 'UserNotFoundError';
   }
 }
-
 
 export interface AuthenticationService {
   register(input: RegisterInput): Promise<AuthResult>;

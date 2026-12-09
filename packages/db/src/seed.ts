@@ -1,5 +1,5 @@
-import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { refreshTokens, system, users } from "./schema";
+import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
+import { refreshTokens, system, users } from './schema';
 
 export async function seed<
   THKT extends PgQueryResultHKT,
@@ -13,21 +13,23 @@ export async function seed<
   // Insert deterministic base user data (password is "password123")
   await db.insert(users).values([
     {
-      id: "user-1",
-      name: "Test User",
-      email: "test@example.com",
-      passwordHash: "$2b$10$/W0WAoqhJkNoV5..MEq/JujDUTCAusr5xBksbG6JLv84XMq2H4bay",
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
+      id: 'user-1',
+      name: 'Test User',
+      email: 'test@example.com',
+      passwordHash:
+        '$2b$10$/W0WAoqhJkNoV5..MEq/JujDUTCAusr5xBksbG6JLv84XMq2H4bay',
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
       failedAttempts: 0,
       lockedUntil: null,
       sessionsValidAfter: null,
     },
     {
-      id: "user-2",
-      name: "Standard User",
-      email: "user@example.com",
-      passwordHash: "$2b$10$/W0WAoqhJkNoV5..MEq/JujDUTCAusr5xBksbG6JLv84XMq2H4bay",
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
+      id: 'user-2',
+      name: 'Standard User',
+      email: 'user@example.com',
+      passwordHash:
+        '$2b$10$/W0WAoqhJkNoV5..MEq/JujDUTCAusr5xBksbG6JLv84XMq2H4bay',
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
       failedAttempts: 0,
       lockedUntil: null,
       sessionsValidAfter: null,
@@ -37,16 +39,16 @@ export async function seed<
   // Insert deterministic base system settings
   await db.insert(system).values([
     {
-      id: "sys-1",
-      key: "environment",
-      value: "development",
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
+      id: 'sys-1',
+      key: 'environment',
+      value: 'development',
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
     },
     {
-      id: "sys-2",
-      key: "version",
-      value: "1.0.0",
-      createdAt: new Date("2026-01-01T00:00:00.000Z"),
+      id: 'sys-2',
+      key: 'version',
+      value: '1.0.0',
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
     },
   ]);
 }

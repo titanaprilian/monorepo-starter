@@ -1,50 +1,62 @@
 import { renderWithProviders, screen } from '../../utils';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { LoginPage } from '@/routes/login';
-import { useThemeStore } from '@/store/themeStore';
+import { useUIStore } from '@/store/uiStore';
 
 vi.mock('@tanstack/react-router', () => ({
   createFileRoute: () => (config: unknown) => config,
+  Link: ({
+    children,
+    to,
+    className,
+    ...props
+  }: {
+    children: React.ReactNode;
+    to: string;
+    className?: string;
+    [key: string]: unknown;
+  }) => (
+    <a href={to} className={className} {...props}>
+      {children}
+    </a>
+  ),
   useNavigate: () => vi.fn(),
 }));
 
 describe('LoginPage route component', () => {
   beforeEach(() => {
-    useThemeStore.setState({ theme: 'light' });
+    useUIStore.setState({ theme: 'light' });
   });
 
-  it('renders split screen layout with branding and login form', () => {
+  it('renders Archival Ledger split layout with Monorepo Starter brand and no dead links', () => {
     renderWithProviders(<LoginPage />);
 
-    // Left panel branding
-    expect(screen.getAllByText('monoRepo').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Monorepo Starter').length).toBeGreaterThan(0);
     expect(
-      screen.getByText('// monorepo starter, deep modules pattern')
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        /"One workspace. Every app shares the same contracts, the same components, the same rules."/i
-      )
-    ).toBeInTheDocument();
+      screen.queryByText('// monorepo starter, deep modules pattern')
+    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('GitHub')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('LinkedIn')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Instagram')).not.toBeInTheDocument();
+    expect(document.querySelectorAll('a[href="#"]').length).toBe(0);
 
-    // Social links
-    expect(screen.getByLabelText('GitHub')).toBeInTheDocument();
-    expect(screen.getByLabelText('LinkedIn')).toBeInTheDocument();
-    expect(screen.getByLabelText('Instagram')).toBeInTheDocument();
-
-    // Login Form fields
     expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /create account/i })
+    ).toHaveAttribute('href', '/register');
   });
 
-  it('toggles theme when theme button is clicked', async () => {
+  it('toggles theme when accessible theme button is clicked', async () => {
     const { user } = renderWithProviders(<LoginPage />);
 
-    const themeButton = screen.getByRole('button', { name: /theme/i });
+    const themeButton = screen.getByRole('button', {
+      name: /theme: light\. switch to dark mode/i,
+    });
     expect(themeButton).toBeInTheDocument();
 
-    expect(useThemeStore.getState().theme).toBe('light');
+    expect(useUIStore.getState().theme).toBe('light');
     await user.click(themeButton);
-    expect(useThemeStore.getState().theme).toBe('dark');
+    expect(useUIStore.getState().theme).toBe('dark');
   });
 });

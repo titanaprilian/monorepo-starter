@@ -1,12 +1,14 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useAuthStore } from '../store';
 import { loginSchema, type LoginSchema } from '../schema';
-import { AuthErrorAlert, useAuthFormState } from './AuthFormShared';
+import {
+  AuthErrorAlert,
+  AuthField,
+  AuthSwitchLink,
+  useAuthFormState,
+} from './AuthFormShared';
 
 export interface LoginFormProps {
   onSuccess?: () => void;
@@ -28,7 +30,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     defaultValues: {
       email: '',
       password: '',
-      rememberThisDevice: false,
     },
   });
 
@@ -37,10 +38,9 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   return (
     <div className="w-full max-w-sm">
       <div className="mb-6">
-        <div className="text-xs mono text-primary mb-2">$ auth login</div>
-        <h1 className="text-xl font-semibold">Access your workspace</h1>
+        <h1 className="text-xl font-semibold text-fg">Access your workspace</h1>
         <p className="text-sm text-muted mt-1">
-          Sign in with your organization credentials.
+          Sign in with your account credentials.
         </p>
       </div>
 
@@ -48,76 +48,39 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         <AuthErrorAlert message={displayError} />
 
         <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
-          <div>
-            <Label
-              htmlFor="email"
-              className="block text-xs mono text-muted mb-1.5 uppercase tracking-wide"
-            >
-              Email
-            </Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="you@company.com"
-              disabled={isPending}
-              className="mono"
-              {...register('email')}
-            />
-            {errors.email && (
-              <p className="mt-1 text-xs text-red-500 dark:text-red-400">
-                {errors.email.message}
-              </p>
-            )}
-          </div>
+          <AuthField
+            id="login-email"
+            label="Email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@company.com"
+            disabled={isPending}
+            error={errors.email?.message}
+            registration={register('email')}
+          />
 
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <Label
-                htmlFor="password"
-                className="block text-xs mono text-muted uppercase tracking-wide"
-              >
-                Password
-              </Label>
-              <a href="#" className="text-xs text-primary hover:underline">
-                forgot?
-              </a>
-            </div>
-            <Input
-              id="password"
-              type="password"
-              placeholder="••••••••"
-              disabled={isPending}
-              className="mono"
-              {...register('password')}
-            />
-            {errors.password && (
-              <p className="mt-1 text-xs text-red-500 dark:text-red-400">
-                {errors.password.message}
-              </p>
-            )}
-          </div>
+          <AuthField
+            id="login-password"
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="••••••••"
+            disabled={isPending}
+            error={errors.password?.message}
+            registration={register('password')}
+          />
 
-          <Label className="flex items-center gap-2 text-sm text-muted font-normal cursor-pointer">
-            <Checkbox
-              id="rememberThisDevice"
-              disabled={isPending}
-              {...register('rememberThisDevice')}
-            />
-            Remember this device
-          </Label>
-
-          <Button type="submit" disabled={isPending} className="w-full mono">
-            {isPending ? 'signing_in...' : 'sign_in →'}
+          <Button type="submit" disabled={isPending} className="w-full">
+            {isPending ? 'Signing in…' : 'Sign in'}
           </Button>
         </form>
       </div>
 
-      <p className="text-center text-sm text-muted mt-6">
-        No account?{' '}
-        <a href="#" className="text-primary hover:underline">
-          Request access
-        </a>
-      </p>
+      <AuthSwitchLink
+        prompt="Don't have an account?"
+        linkText="Create account"
+        to="/register"
+      />
     </div>
   );
 }

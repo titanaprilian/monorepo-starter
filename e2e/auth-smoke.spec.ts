@@ -50,7 +50,7 @@ test.describe('Authentication smoke flow', () => {
     ).toBeVisible();
 
     await page.getByLabel('Name').fill(user.name);
-    await page.getByLabel('Email address').fill(user.email);
+    await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
     await page.getByRole('button', { name: 'Create account' }).click();
 
@@ -61,7 +61,7 @@ test.describe('Authentication smoke flow', () => {
 
     await page.getByLabel('Email').fill(user.email);
     await page.getByLabel('Password').fill(user.password);
-    await page.getByRole('button', { name: /sign_in/ }).click();
+    await page.getByRole('button', { name: 'Sign in' }).click();
 
     await expectDashboardVisible(page);
 

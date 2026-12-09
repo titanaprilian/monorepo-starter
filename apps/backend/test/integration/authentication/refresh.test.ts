@@ -240,7 +240,10 @@ describe('POST /auth/refresh', () => {
 
     await db
       .update(refreshTokens)
-      .set({ expiresAt: new Date(Date.now() - 60_000) })
+      .set({
+        createdAt: new Date(Date.now() - 120_000),
+        expiresAt: new Date(Date.now() - 60_000),
+      })
       .where(eq(refreshTokens.id, tokenRecord.id));
 
     const response = await request(app, {

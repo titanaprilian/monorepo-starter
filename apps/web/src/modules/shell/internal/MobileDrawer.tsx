@@ -1,8 +1,9 @@
-import { Link } from '@tanstack/react-router';
-import { SidebarUserFooter } from './SidebarUserFooter';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { Link, useRouterState } from '@tanstack/react-router';
 import { X } from 'lucide-react';
 import type { User } from '@repo/contracts';
-import { NAV_ITEMS } from './navItems';
+import { SidebarUserFooter } from './SidebarUserFooter';
+import { NAV_ITEMS, getNavItemClassName, isNavItemActive } from './navItems';
 
 export interface MobileDrawerProps {
   isOpen: boolean;
@@ -11,68 +12,76 @@ export interface MobileDrawerProps {
 }
 
 export function MobileDrawer({ isOpen, onClose, user }: MobileDrawerProps) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+
   return (
-    <>
-      {/* Mobile Slide-over Overlay */}
-      {isOpen && (
-        <div
-          onClick={onClose}
+    <DialogPrimitive.Root
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) {
+          onClose();
+        }
+      }}
+    >
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay
           data-testid="mobile-overlay"
-          className="fixed inset-0 bg-black/40 z-30 md:hidden"
+          className="fixed inset-0 z-30 bg-black/50 md:hidden"
         />
-      )}
 
-      {/* Mobile Slide-over Sidebar */}
-      <aside
-        data-testid="mobile-sidebar"
-        className={`fixed z-40 top-0 left-0 h-full w-64 bg-sidebar border-r border-c transition-transform duration-300 md:hidden flex flex-col ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
-        <div className="h-14 flex items-center gap-2 px-4 border-b border-c">
-          <span className="font-semibold text-sm mono">monoRepo</span>
-          <button
-            onClick={onClose}
-            type="button"
-            aria-label="Close menu"
-            className="ml-auto text-muted hover:text-current cursor-pointer"
+        <DialogPrimitive.Content
+          data-testid="mobile-sidebar"
+          className="fixed inset-y-0 left-0 z-40 w-64 bg-sidebar border-r border-c flex flex-col md:hidden focus:outline-none"
+        >
+          <div className="h-14 flex items-center gap-2 px-4 border-b border-c">
+            <DialogPrimitive.Title className="font-semibold text-sm mono text-fg">
+              monoRepo
+            </DialogPrimitive.Title>
+            <DialogPrimitive.Description className="sr-only">
+              Primary navigation
+            </DialogPrimitive.Description>
+            <DialogPrimitive.Close asChild>
+              <button
+                type="button"
+                aria-label="Close menu"
+                className="ml-auto inline-flex items-center justify-center min-h-[44px] min-w-[44px] -mr-2 rounded text-muted hover:text-fg hover-bg transition-colors cursor-pointer"
+              >
+                <X size={16} strokeWidth={2} aria-hidden="true" />
+              </button>
+            </DialogPrimitive.Close>
+          </div>
+
+          <nav
+            aria-label="Mobile navigation"
+            className="flex-1 px-2 py-3 space-y-1"
           >
-            <X size={16} strokeWidth={2} />
-          </button>
-        </div>
-        <nav className="flex-1 px-2 py-3 space-y-0.5 text-sm">
-          {NAV_ITEMS.map(({ label, to, href, active }) => {
-            const itemClassName = active
-              ? 'block pl-3 pr-2 py-1.5 active-bg font-medium rounded-sm'
-              : 'block pl-3 pr-2 py-1.5 hover-bg rounded-sm text-muted hover:text-current';
+            {NAV_ITEMS.map(({ label, to, icon: Icon }) => {
+              const active = isNavItemActive(pathname, to);
 
-            if (to) {
               return (
                 <Link
-                  key={label}
+                  key={to}
                   to={to}
                   onClick={onClose}
-                  className={itemClassName}
+                  aria-current={active ? 'page' : undefined}
+                  className={getNavItemClassName(active, 'min-h-[44px]')}
                 >
-                  {label}
+                  <Icon size={15} strokeWidth={2} className="shrink-0" />
+                  <span>{label}</span>
                 </Link>
               );
-            }
+            })}
+          </nav>
 
-            return (
-              <a
-                key={label}
-                href={href ?? '#'}
-                onClick={onClose}
-                className={itemClassName}
-              >
-                {label}
-              </a>
-            );
-          })}
-        </nav>
-        <SidebarUserFooter user={user} onNavigate={onClose} />
-      </aside>
-    </>
+          <SidebarUserFooter
+            user={user}
+            onNavigate={onClose}
+            linkClassName="min-h-[44px]"
+          />
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }

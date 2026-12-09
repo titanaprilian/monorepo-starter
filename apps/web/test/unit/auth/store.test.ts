@@ -139,3 +139,138 @@ describe('useAuthStore - logoutAll', () => {
     expect(typeof result.current.logoutAll).toBe('function');
   });
 });
+
+describe('useAuthStore - checkAuth, login, register', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    setAccessToken(null);
+    useAuthStore.setState({
+      user: null,
+      isAuthenticated: false,
+      isLoading: false,
+      error: null,
+    });
+    vi.restoreAllMocks();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('checkAuth populates user and sets isAuthenticated when /auth/me succeeds', async () => {
+    setAccessToken('valid-access-token');
+    const createdAt = '2026-01-01T00:00:00.000Z';
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          data: {
+            id: 'user-123',
+            email: 'test@example.com',
+            name: 'Test User',
+            createdAt,
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+
+    await useAuthStore.getState().checkAuth();
+
+    const state = useAuthStore.getState();
+    expect(state.isAuthenticated).toBe(true);
+    expect(state.user).toEqual({
+      id: 'user-123',
+      email: 'test@example.com',
+      name: 'Test User',
+      createdAt: new Date(createdAt),
+    });
+    expect(state.error).toBeNull();
+  });
+
+  it('login stores user and accessToken on success', async () => {
+    const createdAt = '2026-01-01T00:00:00.000Z';
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      new Response(
+        JSON.stringify({
+          data: {
+            id: 'user-123',
+            email: 'test@example.com',
+            name: 'Test User',
+            createdAt,
+            user: {
+              id: 'user-123',
+              email: 'test@example.com',
+              name: 'Test User',
+              createdAt,
+            },
+            tokens: { accessToken: 'new-access-token' },
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+
+    const ok = await useAuthStore
+      .getState()
+      .login({ email: 'test@example.com', password: 'password123' });
+
+    expect(ok).toBe(true);
+    expect(getAccessToken()).toBe('new-access-token');
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    expect(useAuthStore.getState().user?.email).toBe('test@example.com');
+  });
+
+  it('login extracts nested error.message on API error', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      new Response(
+        JSON.stringify({
+          error: { code: 'INVALID_CREDENTIALS', message: 'invalid email or password' },
+        }),
+        { status: 401, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+
+    const ok = await useAuthStore
+      .getState()
+      .login({ email: 'test@example.com', password: 'wrong' });
+
+    expect(ok).toBe(false);
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().error).toBe('invalid email or password');
+  });
+
+  it('register stores user and accessToken on success', async () => {
+    const createdAt = '2026-01-01T00:00:00.000Z';
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      new Response(
+        JSON.stringify({
+          data: {
+            id: 'user-456',
+            email: 'new@example.com',
+            name: 'New User',
+            createdAt,
+            user: {
+              id: 'user-456',
+              email: 'new@example.com',
+              name: 'New User',
+              createdAt,
+            },
+            tokens: { accessToken: 'reg-access-token' },
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+
+    const ok = await useAuthStore.getState().register({
+      name: 'New User',
+      email: 'new@example.com',
+      password: 'password123',
+    });
+
+    expect(ok).toBe(true);
+    expect(getAccessToken()).toBe('reg-access-token');
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    expect(useAuthStore.getState().user?.id).toBe('user-456');
+  });
+});

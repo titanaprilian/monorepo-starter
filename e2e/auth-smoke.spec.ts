@@ -69,7 +69,9 @@ test.describe('Authentication smoke flow', () => {
 
     await openProfile(page);
     const main = page.getByRole('main');
-    await expect(main.getByRole('heading', { name: 'Profile' })).toBeVisible();
+    await expect(
+      main.getByRole('heading', { name: 'Account & Sessions' })
+    ).toBeVisible();
     await expect(
       main.getByText('Active Session', { exact: true })
     ).toBeVisible();

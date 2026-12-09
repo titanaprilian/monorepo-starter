@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { LogOut } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useAuthStore } from '../store';
 
 export interface LogoutButtonProps {
@@ -9,29 +10,39 @@ export interface LogoutButtonProps {
 }
 
 export const LogoutButton: React.FC<LogoutButtonProps> = ({
-  className = '',
+  className,
   onLogoutSuccess,
 }) => {
   const logout = useAuthStore((state) => state.logout);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    await logout();
-    if (onLogoutSuccess) {
-      onLogoutSuccess();
-    } else {
-      navigate({ to: '/login' });
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      if (onLogoutSuccess) {
+        onLogoutSuccess();
+      } else {
+        navigate({ to: '/login' });
+      }
+    } finally {
+      setIsLoggingOut(false);
     }
   };
 
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
+      size="sm"
+      disabled={isLoggingOut}
+      aria-busy={isLoggingOut}
       onClick={handleLogout}
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-c bg-card hover-bg text-fg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${className}`}
+      className={className}
     >
-      <LogOut className="w-3.5 h-3.5 text-muted" />
-      <span>Logout</span>
-    </button>
+      <LogOut className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
+      <span>{isLoggingOut ? 'Logging out...' : 'Logout'}</span>
+    </Button>
   );
 };

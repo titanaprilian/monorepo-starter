@@ -35,7 +35,9 @@ describe('ProfilePage route component', () => {
   it('renders the ProfileView component inside route', () => {
     renderWithProviders(<ProfilePage />);
 
-    expect(screen.getByText('Profile')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Account & Sessions' })
+    ).toBeInTheDocument();
     expect(screen.getByText('Test User')).toBeInTheDocument();
   });
 });

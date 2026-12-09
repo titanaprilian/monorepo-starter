@@ -13,7 +13,7 @@ The server runs on http://localhost:3000/ by default.
 
 ## Elysia Eden Client Setup
 
-To consume this backend in a frontend application (such as a Next.js or React app in this monorepo) using typesafe RPC with `@elysiajs/eden`:
+To consume this backend in a frontend application (such as `@repo/web` in this monorepo) using typesafe RPC with `@elysiajs/eden`:
 
 ### 1. Install Dependencies
 

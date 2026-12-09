@@ -1,6 +1,6 @@
 # Agent Context Protocol (Deep Modules Architecture)
 
-> **Read application-specific rules too.** When working inside a specific application directory under `apps/` (e.g. `apps/backend`), you **must** also read the `AGENTS.md` file located in that application's root for framework-specific instructions (routing, HTTP layers, test setups, etc.). If no such file exists, this root document governs. When the two documents conflict, the application-specific document takes precedence within that application's directory.
+> **Read package-specific rules too.** When working inside a specific application directory under `apps/` (e.g. `apps/backend`, `apps/web`) or package directory under `packages/` (e.g. `packages/db`), you **must** also read the `AGENTS.md` file located in that directory's root for framework or package instructions. If no such file exists, this root document governs. When the two documents conflict, the scoped document takes precedence within that directory.
 
 Welcome! This monorepo uses a **Deep Modules** architecture tailored for AI agents. This document defines the generic rules of engagement shared across all applications in the monorepo. Framework-specific details live in each application's own `AGENTS.md`.
 
@@ -63,4 +63,4 @@ The Deep Modules architecture maps onto each framework in the monorepo as follow
 | Environment | Public seam | Internal logic | Routing / adapter | Composition root |
 | --- | --- | --- | --- | --- |
 | **Elysia (Backend)** | `src/modules/<feature>/index.ts` | `src/modules/<feature>/internal/` | `src/modules/<feature>/http.ts` (Elysia plugin) | `src/app.ts` (`createApp` factory) |
-| **Next.js (Frontend)** | `src/modules/<feature>/index.ts` exporting components/hooks | `src/modules/<feature>/internal/` (UI components, local state, mappers) | Page / Layout components | Page / Layout components (thin composition roots) |
+| **Vite + React + TanStack Router (Frontend)** | `src/modules/<feature>/index.ts` exporting components and hooks | `src/modules/<feature>/internal/` (UI components, local state, mappers) | `src/routes/*.tsx` (TanStack Router route files) | `src/routes/*.tsx` and `src/router.tsx` (thin composition roots) |

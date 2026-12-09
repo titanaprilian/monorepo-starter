@@ -24,7 +24,8 @@
     "@repo/config-vitest": "workspace:*",
     "bun-types": "latest",
     "eslint": "^9.36.0",
+    "fast-check": "^4.11.0",
     "typescript": "^5.8.0",
-    "vitest": "^3.1.0"
+    "vitest": "^4.1.10"
   }
 }

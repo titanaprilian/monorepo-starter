@@ -12,7 +12,7 @@ export default mergeConfig(
     },
     test: {
       dir: './test/unit',
-      passWithNoTests: true,
+      setupFiles: ['./test/setup.bun.ts'],
     },
   })
 );

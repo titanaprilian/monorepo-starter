@@ -7,6 +7,9 @@ export default mergeConfig(
     test: {
       environment: 'jsdom',
       globals: true,
+      setupFiles: [
+        new URL('./vitest.react.setup.ts', import.meta.url).pathname,
+      ],
     },
   })
 );

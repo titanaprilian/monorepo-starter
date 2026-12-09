@@ -16,7 +16,7 @@ export function LoginView() {
 
       <div className="min-h-screen flex flex-col md:flex-row">
         {/* Left panel */}
-        <div className="hidden md:flex md:w-1/2 bg-panel border-r border-c relative overflow-hidden flex-col justify-between p-10 grid-pattern">
+        <div className="hidden md:flex md:w-1/2 bg-panel border-r border-c relative overflow-hidden flex-col justify-between p-10">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded border border-c bg-primary flex items-center justify-center">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none">

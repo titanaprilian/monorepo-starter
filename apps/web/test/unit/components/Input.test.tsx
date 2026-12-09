@@ -15,7 +15,10 @@ describe('Input component', () => {
     const input = screen.getByPlaceholderText('test');
     expect(input).toHaveClass('border-c');
     expect(input).toHaveClass('bg-transparent');
+    expect(input).toHaveClass('rounded');
+    expect(input).toHaveClass('focus-visible:ring-2');
     expect(input).toHaveClass('focus-visible:ring-[var(--primary)]');
+    expect(input).toHaveClass('focus-visible:ring-offset-2');
   });
 
   it('handles user input typing', async () => {

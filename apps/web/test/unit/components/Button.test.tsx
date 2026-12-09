@@ -15,7 +15,10 @@ describe('Button component', () => {
     const button = screen.getByRole('button', { name: 'Primary' });
     expect(button).toHaveClass('bg-primary');
     expect(button).toHaveClass('text-primary-fg');
+    expect(button).toHaveClass('rounded');
+    expect(button).toHaveClass('focus-visible:ring-2');
     expect(button).toHaveClass('focus-visible:ring-[var(--primary)]');
+    expect(button).toHaveClass('focus-visible:ring-offset-2');
   });
 
   it('applies secondary variant styling classes', () => {

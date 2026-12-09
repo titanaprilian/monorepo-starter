@@ -8,71 +8,183 @@
         "role": "neutral",
         "displayName": "Archival Paper",
         "canonical": "#f6f4ee",
-        "tonalRamp": ["#26241f", "#454139", "#666156", "#888275", "#aba598", "#cbc5b9", "#e5e0d4", "#f6f4ee"]
+        "tonalRamp": [
+          "#26241f",
+          "#454139",
+          "#666156",
+          "#888275",
+          "#aba598",
+          "#cbc5b9",
+          "#e5e0d4",
+          "#f6f4ee"
+        ]
       },
       "oatmeal-ledger": {
         "role": "neutral",
         "displayName": "Oatmeal Ledger",
         "canonical": "#ece8de",
-        "tonalRamp": ["#24211b", "#423d33", "#625c4e", "#837c6b", "#a59e8d", "#c6c0b1", "#dfd9cc", "#ece8de"]
+        "tonalRamp": [
+          "#24211b",
+          "#423d33",
+          "#625c4e",
+          "#837c6b",
+          "#a59e8d",
+          "#c6c0b1",
+          "#dfd9cc",
+          "#ece8de"
+        ]
       },
       "crisp-sheet": {
         "role": "neutral",
         "displayName": "Crisp Sheet",
         "canonical": "#ffffff",
-        "tonalRamp": ["#222222", "#444444", "#666666", "#888888", "#aaaaaa", "#cccccc", "#eeeeee", "#ffffff"]
+        "tonalRamp": [
+          "#222222",
+          "#444444",
+          "#666666",
+          "#888888",
+          "#aaaaaa",
+          "#cccccc",
+          "#eeeeee",
+          "#ffffff"
+        ]
       },
       "vellum-tint": {
         "role": "neutral",
         "displayName": "Vellum Tint",
         "canonical": "#faf8f4",
-        "tonalRamp": ["#262522", "#46433e", "#67635c", "#89847b", "#aca79d", "#cdc8bf", "#e8e4dc", "#faf8f4"]
+        "tonalRamp": [
+          "#262522",
+          "#46433e",
+          "#67635c",
+          "#89847b",
+          "#aca79d",
+          "#cdc8bf",
+          "#e8e4dc",
+          "#faf8f4"
+        ]
       },
       "stone-rule": {
         "role": "neutral",
         "displayName": "Stone Rule",
         "canonical": "#d5cfc1",
-        "tonalRamp": ["#23201a", "#3f3a30", "#5d5649", "#7c7464", "#9c9484", "#bcb4a5", "#d5cfc1", "#ede9df"]
+        "tonalRamp": [
+          "#23201a",
+          "#3f3a30",
+          "#5d5649",
+          "#7c7464",
+          "#9c9484",
+          "#bcb4a5",
+          "#d5cfc1",
+          "#ede9df"
+        ]
       },
       "graphite-ink": {
         "role": "neutral",
         "displayName": "Graphite Ink",
         "canonical": "#5c564a",
-        "tonalRamp": ["#1e1c18", "#35322b", "#4d483e", "#5c564a", "#7f796c", "#a39d90", "#c8c3b8", "#eae7e0"]
+        "tonalRamp": [
+          "#1e1c18",
+          "#35322b",
+          "#4d483e",
+          "#5c564a",
+          "#7f796c",
+          "#a39d90",
+          "#c8c3b8",
+          "#eae7e0"
+        ]
       },
       "archival-ink": {
         "role": "neutral",
         "displayName": "Archival Ink",
         "canonical": "#1c1a17",
-        "tonalRamp": ["#1c1a17", "#33302b", "#4b4740", "#656058", "#827d74", "#a39e95", "#c7c3bc", "#ebe9e4"]
+        "tonalRamp": [
+          "#1c1a17",
+          "#33302b",
+          "#4b4740",
+          "#656058",
+          "#827d74",
+          "#a39e95",
+          "#c7c3bc",
+          "#ebe9e4"
+        ]
       },
       "cobalt-ink": {
         "role": "primary",
         "displayName": "Cobalt Ink",
         "canonical": "#1e40af",
-        "tonalRamp": ["#0f1f57", "#162e7f", "#1e40af", "#2b56d6", "#4b74eb", "#7ba0f6", "#b3cafb", "#e3ecfe"]
+        "tonalRamp": [
+          "#0f1f57",
+          "#162e7f",
+          "#1e40af",
+          "#2b56d6",
+          "#4b74eb",
+          "#7ba0f6",
+          "#b3cafb",
+          "#e3ecfe"
+        ]
       },
       "sky-cobalt": {
         "role": "primary",
         "displayName": "Sky Cobalt",
         "canonical": "#60a5fa",
-        "tonalRamp": ["#122845", "#1c3f6e", "#285aa0", "#3a78d1", "#60a5fa", "#88bdfc", "#b7d8fe", "#e5f1ff"]
+        "tonalRamp": [
+          "#122845",
+          "#1c3f6e",
+          "#285aa0",
+          "#3a78d1",
+          "#60a5fa",
+          "#88bdfc",
+          "#b7d8fe",
+          "#e5f1ff"
+        ]
       }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Split auth layout value statement on desktop." },
-      "headline": { "displayName": "Headline", "purpose": "Route page titles on dashboard, form, profile, and auth views." },
-      "title": { "displayName": "Title", "purpose": "Card headers, section titles, and button labels." },
-      "body": { "displayName": "Body", "purpose": "Prose, form inputs, and navigation links." },
-      "label": { "displayName": "Label", "purpose": "Mono uppercase form labels, breadcrumbs, keys, and metadata." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "Split auth layout value statement on desktop."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Route page titles on dashboard, form, profile, and auth views."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card headers, section titles, and button labels."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose, form inputs, and navigation links."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Mono uppercase form labels, breadcrumbs, keys, and metadata."
+      }
     },
     "shadows": [
-      { "name": "input-subtle", "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)", "purpose": "Subtle inner grounding on form input controls." },
-      { "name": "dialog-modal", "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)", "purpose": "Elevated modal confirmation dialogs over the backdrop scrim." }
+      {
+        "name": "input-subtle",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "Subtle inner grounding on form input controls."
+      },
+      {
+        "name": "dialog-modal",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Elevated modal confirmation dialogs over the backdrop scrim."
+      }
     ],
     "motion": [
-      { "name": "transition-colors", "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Button, link, input, and nav item state transitions." },
-      { "name": "sidebar-collapse", "value": "200ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Desktop sidebar width and mobile drawer slide transitions." }
+      {
+        "name": "transition-colors",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Button, link, input, and nav item state transitions."
+      },
+      {
+        "name": "sidebar-collapse",
+        "value": "200ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Desktop sidebar width and mobile drawer slide transitions."
+      }
     ],
     "breakpoints": [
       { "name": "sm", "value": "640px" },

@@ -46,3 +46,9 @@ jobs:
 
       - name: Run L4 quality gate
         run: bun run quality:check
+
+      - name: Install Playwright Chromium
+        run: bun x playwright install chromium --with-deps
+
+      - name: Run E2E smoke suite
+        run: bun run test:e2e

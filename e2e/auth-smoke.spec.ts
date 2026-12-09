@@ -12,7 +12,9 @@ function createTestUser() {
 
 async function expectDashboardVisible(page: Page) {
   await expect(page).toHaveURL('/');
-  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'System Overview' })
+  ).toBeVisible();
 }
 
 async function openProfile(page: Page) {

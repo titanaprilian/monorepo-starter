@@ -92,20 +92,6 @@ export async function request(
   };
 }
 
-/**
- * Extract a named cookie value from a `Set-Cookie` header string.
- */
-export function extractCookie(
-  setCookieHeader: string | null,
-  name: string
-): string | undefined {
-  if (!setCookieHeader) {
-    return undefined;
-  }
-  const match = setCookieHeader.match(new RegExp(`${name}=([^;]+)`));
-  return match?.[1];
-}
-
 function parseSetCookieHeaders(headers: Headers): Record<string, string> {
   const cookies: Record<string, string> = {};
   const setCookie = headers.getSetCookie?.();

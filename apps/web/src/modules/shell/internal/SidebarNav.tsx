@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { SidebarUserFooter } from './SidebarUserFooter';
 import { ChevronLeft, Layers } from 'lucide-react';
 import type { User } from '@repo/contracts';
 import { NAV_ITEMS } from './navItems';
@@ -84,28 +85,7 @@ export function SidebarNav({
       </nav>
 
       {/* User Profile at bottom */}
-      <div className="p-3 border-t border-c">
-        <Link
-          to="/profile"
-          className="flex items-center gap-3 px-2 py-2 rounded-sm hover-bg transition-colors"
-        >
-          <img
-            src="https://i.pravatar.cc/32?img=12"
-            alt="User avatar"
-            className="w-8 h-8 rounded-full shrink-0"
-          />
-          {!collapsed && (
-            <div className="leading-tight overflow-hidden">
-              <div className="text-sm font-medium truncate">
-                {user?.name ?? user?.email?.split('@')[0] ?? 'User Name'}
-              </div>
-              <div className="text-xs text-muted truncate">
-                {user?.email ?? 'user@email.com'}
-              </div>
-            </div>
-          )}
-        </Link>
-      </div>
+      <SidebarUserFooter user={user} collapsed={collapsed} />
     </aside>
   );
 }

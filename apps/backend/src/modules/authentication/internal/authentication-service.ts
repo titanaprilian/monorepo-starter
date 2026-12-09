@@ -26,6 +26,54 @@ function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
+function buildSessionTokens(user: User) {
+  const accessToken = signJwt({
+    sub: user.id,
+    email: user.email,
+    name: user.name,
+  });
+  const refreshToken = randomUUID();
+  return {
+    accessToken,
+    refreshToken,
+    hashedRefreshToken: hashRefreshToken(refreshToken),
+  };
+}
+
+function buildAuthResponse(
+  user: User,
+  tokens: { accessToken: string; refreshToken: string }
+) {
+  return {
+    user,
+    tokens: {
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+    },
+    accessToken: tokens.accessToken,
+    refreshToken: tokens.refreshToken,
+  };
+}
+
+async function persistRefreshToken<
+  THKT extends PgQueryResultHKT,
+  TSchema extends Record<string, unknown>,
+>(
+  db: PgDatabase<THKT, TSchema>,
+  userId: string,
+  hashedToken: string
+): Promise<void> {
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  await db.insert(refreshTokens).values({
+    id: randomUUID(),
+    token: hashedToken,
+    userId,
+    expiresAt,
+    revoked: false,
+    createdAt: new Date(),
+  });
+}
+
 function validateRegistration(input: RegisterInput): void {
   if (!input.name || input.name.trim() === '') {
     throw new InvalidRegistrationInputError('name is required');
@@ -88,34 +136,12 @@ export function createAuthenticationServiceInternal<
       };
 
       const user = toUser(row);
-      const accessToken = signJwt({
-        sub: user.id,
-        email: user.email,
-        name: user.name,
-      });
-      const rawRefreshToken = randomUUID();
-      const hashedToken = hashRefreshToken(rawRefreshToken);
-      const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      const tokens = buildSessionTokens(user);
 
       try {
         await db.insert(users).values(row);
-        await db.insert(refreshTokens).values({
-          id: randomUUID(),
-          token: hashedToken,
-          userId: user.id,
-          expiresAt,
-          revoked: false,
-          createdAt: new Date(),
-        });
-        return {
-          user,
-          tokens: {
-            accessToken,
-            refreshToken: rawRefreshToken,
-          },
-          accessToken,
-          refreshToken: rawRefreshToken,
-        };
+        await persistRefreshToken(db, user.id, tokens.hashedRefreshToken);
+        return buildAuthResponse(user, tokens);
       } catch (e: unknown) {
         // Drizzle may wrap the underlying pgLite error
         const error = e as {
@@ -192,33 +218,10 @@ export function createAuthenticationServiceInternal<
       }
 
       const user = toUser(row);
-      const accessToken = signJwt({
-        sub: user.id,
-        email: user.email,
-        name: user.name,
-      });
-      const rawRefreshToken = randomUUID();
-      const hashedToken = hashRefreshToken(rawRefreshToken);
-      const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      const tokens = buildSessionTokens(user);
+      await persistRefreshToken(db, user.id, tokens.hashedRefreshToken);
 
-      await db.insert(refreshTokens).values({
-        id: randomUUID(),
-        token: hashedToken,
-        userId: user.id,
-        expiresAt,
-        revoked: false,
-        createdAt: new Date(),
-      });
-
-      return {
-        user,
-        tokens: {
-          accessToken,
-          refreshToken: rawRefreshToken,
-        },
-        accessToken,
-        refreshToken: rawRefreshToken,
-      };
+      return buildAuthResponse(user, tokens);
     },
 
     async getUserProfile(userId: string): Promise<User> {

@@ -1,24 +1,23 @@
-import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuthStore } from '../store';
 import { loginSchema, type LoginSchema } from '../schema';
+import { AuthErrorAlert, useAuthFormState } from './AuthFormShared';
 
 export interface LoginFormProps {
   onSuccess?: () => void;
 }
 
 export function LoginForm({ onSuccess }: LoginFormProps) {
-  const navigate = useNavigate();
   const login = useAuthStore((state) => state.login);
-  const authError = useAuthStore((state) => state.error);
-  const isLoadingState = useAuthStore((state) => state.isLoading);
-  const [localError, setLocalError] = React.useState<string | null>(null);
+  const { displayError, isLoadingState, submit } = useAuthFormState(
+    login,
+    onSuccess
+  );
 
   const {
     register,
@@ -33,19 +32,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     },
   });
 
-  const onSubmit = async (values: LoginSchema) => {
-    setLocalError(null);
-    const success = await login(values);
-    if (success) {
-      if (onSuccess) {
-        onSuccess();
-      } else {
-        navigate({ to: '/' });
-      }
-    }
-  };
-
-  const displayError = localError || authError;
   const isPending = isSubmitting || isLoadingState;
 
   return (
@@ -59,20 +45,9 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       </div>
 
       <div className="bg-card border border-c rounded-md p-6">
-        {displayError && (
-          <div
-            role="alert"
-            className="mb-4 rounded border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-400"
-          >
-            {displayError}
-          </div>
-        )}
+        <AuthErrorAlert message={displayError} />
 
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="space-y-4"
-          noValidate
-        >
+        <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
           <div>
             <Label
               htmlFor="email"

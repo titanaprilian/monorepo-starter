@@ -126,4 +126,18 @@ describe('LoginForm component', () => {
     expect(emailInput).toHaveValue('dev@company.com');
     expect(passwordInput).toHaveValue('wrongPassword123');
   });
+
+  it('invokes onSuccess callback on successful login', async () => {
+    const loginSpy = vi.fn().mockResolvedValue(true);
+    const onSuccess = vi.fn();
+    useAuthStore.setState({ login: loginSpy });
+
+    const { user } = renderWithProviders(<LoginForm onSuccess={onSuccess} />);
+
+    await user.type(screen.getByLabelText(/email/i), 'dev@company.com');
+    await user.type(screen.getByLabelText(/password/i), 'validPassword123');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(onSuccess).toHaveBeenCalledTimes(1);
+  });
 });

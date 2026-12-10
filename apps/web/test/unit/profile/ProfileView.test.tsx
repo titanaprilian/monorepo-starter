@@ -139,4 +139,39 @@ describe('ProfileView component', () => {
       expect(mockNavigate).toHaveBeenCalledWith({ to: '/login' });
     });
   });
+
+  it('closes confirmation dialog on Cancel without revoking sessions or navigating', async () => {
+    const logoutAllSpy = vi.fn().mockResolvedValue(undefined);
+    mockUseAuth.mockReturnValue({
+      user: null,
+      isAuthenticated: false,
+      isLoading: false,
+      error: null,
+      checkAuth: vi.fn(),
+      login: vi.fn(),
+      register: vi.fn(),
+      logout: mockLogout,
+      logoutAll: logoutAllSpy,
+    });
+
+    const { user } = renderWithProviders(<ProfileView />);
+    expect(screen.getAllByText('N/A').length).toBe(3);
+
+    await user.click(
+      screen.getByRole('button', { name: /revoke all sessions/i })
+    );
+    expect(
+      screen.getByRole('heading', { name: /revoke all sessions/i })
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /cancel/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('heading', { name: /revoke all sessions/i })
+      ).not.toBeInTheDocument();
+    });
+    expect(logoutAllSpy).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 });

@@ -313,4 +313,118 @@ describe('useAuthStore - checkAuth, login, register', () => {
     expect(isAuthed).toBe(true);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
+
+  it('checkAuth clears auth state when /auth/me fails or throws', async () => {
+    setAccessToken('stale-token');
+    useAuthStore.setState({ user: mockUser, isAuthenticated: true });
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: { message: 'Unauthorized' } }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+
+    await useAuthStore.getState().checkAuth();
+
+    expect(getAccessToken()).toBeNull();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().user).toBeNull();
+
+    setAccessToken('stale-token');
+    useAuthStore.setState({ user: mockUser, isAuthenticated: true });
+    vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(
+      new Error('Network offline')
+    );
+
+    await useAuthStore.getState().checkAuth();
+
+    expect(getAccessToken()).toBeNull();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().user).toBeNull();
+  });
+
+  it('login handles string error, { message } error, and thrown errors', async () => {
+    const responses: Array<Response | Error> = [
+      new Response('Plain string error', {
+        status: 401,
+        headers: { 'Content-Type': 'text/plain' },
+      }),
+      new Response(JSON.stringify({ message: 'Top-level message' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+      new Response(JSON.stringify({}), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+      new Error('Connection refused'),
+    ];
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/auth/refresh')) {
+        return new Response(null, { status: 401 });
+      }
+      const next = responses.shift();
+      if (next instanceof Error) {
+        throw next;
+      }
+      return next ?? new Response(null, { status: 500 });
+    });
+
+    let ok = await useAuthStore
+      .getState()
+      .login({ email: 'test@example.com', password: 'wrong' });
+    expect(ok).toBe(false);
+    expect(useAuthStore.getState().error).toBe('Plain string error');
+
+    ok = await useAuthStore
+      .getState()
+      .login({ email: 'test@example.com', password: 'wrong' });
+    expect(ok).toBe(false);
+    expect(useAuthStore.getState().error).toBe('Top-level message');
+
+    ok = await useAuthStore
+      .getState()
+      .login({ email: 'test@example.com', password: 'wrong' });
+    expect(ok).toBe(false);
+    expect(useAuthStore.getState().error).toBe('Login failed');
+
+    ok = await useAuthStore
+      .getState()
+      .login({ email: 'test@example.com', password: 'wrong' });
+    expect(ok).toBe(false);
+    expect(useAuthStore.getState().error).toBe('Connection refused');
+  });
+
+  it('logout clears session on success and when /auth/logout throws', async () => {
+    setAccessToken('valid-access-token');
+    useAuthStore.setState({ user: mockUser, isAuthenticated: true });
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ data: { success: true } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+
+    await useAuthStore.getState().logout();
+
+    expect(getAccessToken()).toBeNull();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().user).toBeNull();
+
+    setAccessToken('valid-access-token');
+    useAuthStore.setState({ user: mockUser, isAuthenticated: true });
+    vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(
+      new TypeError('Failed to fetch')
+    );
+
+    await useAuthStore.getState().logout();
+
+    expect(getAccessToken()).toBeNull();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().user).toBeNull();
+  });
 });

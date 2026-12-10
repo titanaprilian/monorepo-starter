@@ -247,4 +247,26 @@ describe('Shell layout component', () => {
     await user.click(overlay);
     expect(screen.queryByTestId('mobile-sidebar')).not.toBeInTheDocument();
   });
+
+  it('renders single-word name and null-user fallback initials in user footer', () => {
+    setAuthUser({ id: '3', email: 'ada@example.com', name: 'Ada' });
+    const { rerender } = renderWithProviders(
+      <Shell>
+        <div>Content</div>
+      </Shell>
+    );
+
+    expect(screen.getByText('AD')).toBeInTheDocument();
+    expect(screen.getByText('Ada')).toBeInTheDocument();
+
+    setAuthUser(null);
+    rerender(
+      <Shell>
+        <div>Content</div>
+      </Shell>
+    );
+
+    expect(screen.getByText('U')).toBeInTheDocument();
+    expect(screen.getByText('Account')).toBeInTheDocument();
+  });
 });

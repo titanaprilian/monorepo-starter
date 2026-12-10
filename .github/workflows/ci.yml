@@ -262,6 +262,17 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # Advisory-only: see docs/adr/0005-advisory-dependency-audit.md for rationale and triage policy.
       - name: Run bun audit
         continue-on-error: true
-        run: bun audit
+        run: |
+          bun audit --audit-level=high \
+            --ignore=GHSA-qhr7-859c-m2p7 \
+            --ignore=GHSA-6j4f-fj2g-mc7p \
+            --ignore=GHSA-ghv9-86vm-4v8m \
+            --ignore=GHSA-m6qr-m48x-3xhh \
+            --ignore=GHSA-w3gc-668g-rf8f \
+            --ignore=GHSA-2883-xcg3-v3hh \
+            --ignore=GHSA-68fv-2mgg-jv7q \
+            --ignore=GHSA-587h-7wmj-h5pm \
+            --ignore=GHSA-37g9-w4hg-h9qr

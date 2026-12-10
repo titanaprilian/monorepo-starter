@@ -67,7 +67,9 @@ async function runAuthRequest(
   try {
     const res = await request();
     const responseData =
-      res.data && 'data' in res.data ? res.data.data : undefined;
+      res.data && typeof res.data === 'object' && 'data' in res.data
+        ? res.data.data
+        : undefined;
 
     if (responseData) {
       const rawUser = responseData.user;

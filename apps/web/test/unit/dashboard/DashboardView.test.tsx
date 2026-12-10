@@ -185,4 +185,65 @@ describe('DashboardView (System Overview)', () => {
     });
     expect(mockNavigate).toHaveBeenCalledWith({ to: '/login' });
   });
+
+  it('closes Revoke all sessions dialog on Cancel without calling logoutAll', async () => {
+    const logoutAllSpy = vi.fn().mockResolvedValue(undefined);
+    mockUseAuth.mockReturnValue(createAuthMock({ logoutAll: logoutAllSpy }));
+
+    const { user } = renderWithProviders(<DashboardView />);
+    await screen.findByText('Operational');
+
+    await user.click(
+      screen.getByRole('button', { name: /revoke all sessions/i })
+    );
+    expect(
+      screen.getByRole('heading', { name: /revoke all sessions/i })
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /cancel/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('heading', { name: /revoke all sessions/i })
+      ).not.toBeInTheDocument();
+    });
+    expect(logoutAllSpy).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('renders Degraded, Inactive, and error states for non-ok health responses and unauthenticated session', async () => {
+    mockUseAuth.mockReturnValue(
+      createAuthMock({ user: null, isAuthenticated: false })
+    );
+    mockHealthGet.mockResolvedValueOnce({
+      data: { status: 'degraded', db: false },
+      error: null,
+    });
+
+    const { user } = renderWithProviders(<DashboardView />);
+
+    expect(await screen.findByText('Degraded')).toBeInTheDocument();
+    expect(screen.getByText('Disconnected')).toBeInTheDocument();
+    expect(screen.getByText('Inactive')).toBeInTheDocument();
+    expect(screen.getByText('N/A')).toBeInTheDocument();
+    expect(screen.getByText('Disabled')).toBeInTheDocument();
+
+    mockHealthGet.mockResolvedValueOnce({
+      data: null,
+      error: { status: 503, value: 'Service Unavailable' },
+    });
+
+    await user.click(screen.getByRole('button', { name: /refresh health/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'API health check failed'
+    );
+
+    mockHealthGet.mockRejectedValueOnce('non-error rejection');
+    await user.click(screen.getByRole('button', { name: /refresh health/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unable to reach API'
+    );
+  });
 });

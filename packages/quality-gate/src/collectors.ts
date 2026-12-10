@@ -2,9 +2,11 @@ import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   existsSync,
+  lstatSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
   rmSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -340,6 +342,61 @@ export async function collectKnipFindings(
   return parseKnipReport(stdout);
 }
 
+function createSymlinkFinding(message: string): QualityFinding {
+  return {
+    fingerprint: createFindingFingerprint({
+      tool: 'symlink',
+      rule: 'claude-md-symlink',
+      file: 'CLAUDE.md',
+      identifier: 'CLAUDE.md->AGENTS.md',
+    }),
+    tool: 'symlink',
+    rule: 'claude-md-symlink',
+    file: 'CLAUDE.md',
+    line: 1,
+    message,
+    severity: 'error',
+  };
+}
+
+export function collectSymlinkFindings(repoRoot: string): QualityFinding[] {
+  const claudePath = path.join(repoRoot, 'CLAUDE.md');
+  const agentsPath = path.join(repoRoot, 'AGENTS.md');
+
+  let stat;
+  try {
+    stat = lstatSync(claudePath);
+  } catch {
+    return [
+      createSymlinkFinding(
+        'CLAUDE.md is missing; expected a symlink to AGENTS.md.'
+      ),
+    ];
+  }
+
+  if (!stat.isSymbolicLink()) {
+    return [
+      createSymlinkFinding(
+        'CLAUDE.md must be a symlink to AGENTS.md, not a regular file or directory.'
+      ),
+    ];
+  }
+
+  const target = readlinkSync(claudePath);
+  if (
+    path.resolve(repoRoot, target) !== path.resolve(agentsPath) ||
+    !existsSync(agentsPath)
+  ) {
+    return [
+      createSymlinkFinding(
+        `CLAUDE.md must point to an existing AGENTS.md (found '${target}').`
+      ),
+    ];
+  }
+
+  return [];
+}
+
 export async function collectAllFindings(
   repoRoot: string
 ): Promise<QualityFinding[]> {
@@ -349,5 +406,10 @@ export async function collectAllFindings(
     collectKnipFindings(repoRoot),
   ]);
 
-  return [...complexity, ...jscpd, ...knip];
+  return [
+    ...complexity,
+    ...jscpd,
+    ...knip,
+    ...collectSymlinkFindings(repoRoot),
+  ];
 }

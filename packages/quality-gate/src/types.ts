@@ -1,4 +1,4 @@
-export type QualityTool = 'complexity' | 'jscpd' | 'knip';
+export type QualityTool = 'complexity' | 'jscpd' | 'knip' | 'symlink';
 
 export type QualityGateMode = 'report' | 'check' | 'baseline';
 

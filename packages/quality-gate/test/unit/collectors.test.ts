@@ -1,4 +1,10 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -26,6 +32,8 @@ describe('quality-gate collectors', () => {
     const wsDir = path.join(repoRoot, 'packages', 'demo');
     mkdirSync(wsDir, { recursive: true });
     writeFileSync(path.join(wsDir, 'eslint.config.js'), 'export default [];');
+    writeFileSync(path.join(repoRoot, 'AGENTS.md'), '# Agents\n');
+    symlinkSync('AGENTS.md', path.join(repoRoot, 'CLAUDE.md'));
 
     execFileMock.mockImplementation(
       (

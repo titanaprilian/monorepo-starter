@@ -13,6 +13,7 @@ export {
   collectComplexityFindings,
   collectJscpdFindings,
   collectKnipFindings,
+  collectSymlinkFindings,
   parseEslintComplexityReport,
   parseJscpdReport,
   parseKnipReport,
